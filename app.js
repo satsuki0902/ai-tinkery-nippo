@@ -41,14 +41,20 @@
       .sort((a, b) => b.date.localeCompare(a.date));
     S.byId = Object.fromEntries(S.posts.map(p => [p.id, p]));
   }
+  function applyRemote(j) { setPosts(j.posts || []); S.stories = j.stories || []; S.counts = j.counts || {}; S.questions = j.questions || []; S.remote = true; }
   async function load() {
     if (CONFIG.apiUrl) {
       try {
         const r = await fetch(`${CONFIG.apiUrl}?action=data&t=${Date.now()}`);
         const j = await r.json();
-        setPosts(j.posts || []); S.stories = j.stories || []; S.counts = j.counts || {}; S.questions = j.questions || []; S.remote = true;
+        if (!Array.isArray(j.posts)) throw new Error('形がちがう');
+        applyRemote(j); local.set('cache', j);
         return;
-      } catch (e) { console.warn('共有の置き場を読めませんでした。端末の中のデータで表示します', e); }
+      } catch (e) {
+        console.warn('共有の置き場を読めませんでした。前に読んだ日報で表示します', e);
+        const c = local.get('cache', null);
+        if (c && Array.isArray(c.posts)) { applyRemote(c); return; }
+      }
     }
     setPosts(POSTS); S.stories = STORIES; S.counts = local.get('rx', {}); S.questions = local.get('questions', []); S.remote = false;
   }
@@ -163,7 +169,7 @@
         ? `<div class="day-posts ${ps.length > 1 ? 'multi' : ''}">${ps.map(p => `
             <button class="pcard" data-post="${esc(p.id)}">
               <img src="${esc(thumb(p))}" alt="">
-              <div class="pt"><div class="tt">${esc(p.title)}</div>${chip(p.genre)}${rxTotal(p.id) ? `<span class="rx-mini">❤️ ${rxTotal(p.id)}</span>` : ''}</div>
+              <div class="pt"><div class="tt">${esc(p.title)}</div>${chip(p.genre)}${rxOf(p.id).like ? `<span class="rx-mini">❤️ ${rxOf(p.id).like}</span>` : ''}</div>
               <span class="chev">›</span>
             </button>`).join('')}</div>`
         : `<div class="day-empty">${future ? 'これから' : isToday ? '今日はまだ書いていません' : 'おやすみ'}</div>`;
@@ -409,12 +415,19 @@
 
   // ========== はじめる ==========
   (async () => {
-    await load();
-    if (params.get('try') && phoneTry(params.get('try'))) return;
+    if (!KIOSK) $('#mainQrBtn')?.remove();
+    // 前に読んだ日報があれば、まずそれで表示して、うしろで新しいものを読む（読み込み中に画面が空にならないように）
+    const cached = CONFIG.apiUrl ? local.get('cache', null) : null;
+    if (cached && Array.isArray(cached.posts)) applyRemote(cached);
+    else if (CONFIG.apiUrl) $('#view-home').innerHTML = '<div class="empty" style="padding-top:6rem">日報を読み込んでいます…</div>';
+    const fresh = load();
+    if (!cached) await fresh;
+    if (params.get('try')) { if (!S.byId[params.get('try')]) await fresh; if (phoneTry(params.get('try'))) return; }
 
     renderAll();
+    fresh.then(() => { if (cached) renderAll(); });
     if (KIOSK) { $('#mainQrMini').innerHTML = qrSvg(siteUrl()); $('#mainQrBtn').onclick = openMainQr; }
-    else { $('#mainQrBtn').remove(); if (SRC === 'qr' && !params.get('post')) logEvent('qr_main'); }
+    else { if (SRC === 'qr' && !params.get('post')) logEvent('qr_main'); }
     $('#liveBtn').onclick = () => go('more');
     $$('.tabbar button').forEach(b => b.onclick = () => go(b.dataset.tab));
     document.addEventListener('click', e => {

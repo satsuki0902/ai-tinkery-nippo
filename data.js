@@ -17,7 +17,7 @@ const CONFIG = {
   // 試作用の「今日」。本番では null にすると、端末の本当の日付を使う
   demoToday: null,
   // 共有の置き場（GAS ウェブアプリ）のURL。空のあいだは、このファイルの日報と、端末の中の記録だけで動く
-  apiUrl: '',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbyuGHl_1dR2ckpfBihvt-f8MUhT7NePCnNXygmatiPHMGIEUPhO5Ji5Oy14hbYTPyIxSA/exec',
   // 公開したあとのサイトのURL（QR の飛び先の土台）。空なら今開いているURL
   siteUrl: 'https://satsuki0902.github.io/ai-tinkery-nippo/',
   // キオスク：さわられないまま何秒たったら、今週のホームに戻すか（0 で戻さない）

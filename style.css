@@ -275,3 +275,6 @@ html.phone .swipe-hint { display: none; }
 .xicon { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: .85rem; box-shadow: var(--shadow); }
 .xcard .tile { flex: 0 0 36%; aspect-ratio: 4/3; }
 .xcard .tile .cap { font-size: .55rem; }
+
+/* hidden を付けた要素は必ず隠す（display の指定に負けないように） */
+[hidden] { display: none !important; }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>AIのあれこれ日報｜AI Tinkery</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="kicker"><span class="spark">✳︎</span> AI Tinkery のブース日報</div>
+      <h1 id="pageTitle">AIのあれこれ日報！</h1>
+    </div>
+    <div class="top-actions">
+      <button class="live-pill" id="liveBtn" hidden><span class="dot"></span>いまのTinkery</button>
+      <button class="main-qr" id="mainQrBtn" aria-label="スマホで日報を見る">
+        <span class="qr-mini" id="mainQrMini"></span>
+        <span class="main-qr-label">スマホで<br>日報を見る</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="views">
+    <section class="view active" id="view-home"></section>
+    <section class="view" id="view-genre"></section>
+    <section class="view" id="view-ask"></section>
+    <section class="view" id="view-more"></section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="home" class="on"><span class="ti">🏠</span>今週</button>
+    <button data-tab="genre"><span class="ti">▦</span>ジャンル</button>
+    <button data-tab="ask"><span class="ti">💬</span>質問箱</button>
+    <button data-tab="more"><span class="ti">✦</span>いまのTinkery</button>
+  </nav>
+
+  <div id="sheets"></div>
+  <div id="toast"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

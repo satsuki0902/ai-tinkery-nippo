@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Welcolumn">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/welcolumn-icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/welcolumn-touch-512.png">
+<title>Welcolumn（試作）</title>
+<!-- メインのチャネルの題の書体（Google Fonts。OFL）：Klee One・Yuji Mai・Yuji Boku・STIX Two Text＋Shippori Mincho・Dela Gothic One -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Yuji+Mai&family=Yuji+Boku&family=Shippori+Mincho:wght@500&family=STIX+Two+Text:ital,wght@1,500&family=Dela+Gothic+One&display=swap">
+<link rel="stylesheet" href="app2.css?v=36">
+</head>
+<body>
+<!-- 起動のアイキャッチ（約1.3秒。タップで飛ばせる） -->
+<div id="splash" aria-hidden="true">
+  <img class="sp-logo" src="icons/welcolumn-icon-512.png" alt="">
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-name"></div>
+</div>
+
+<div id="app">
+  <header class="top">
+    <span class="top-l"></span>
+    <h1 class="wordmark"><img class="wm-img" src="icons/welcolumn-wordmark.png" alt="Welcolumn" width="1120" height="217"></h1>
+    <button class="mode-btn" id="modeBtn" aria-pressed="false" aria-label="編集モードにする"></button>
+  </header>
+  <main>
+    <section id="tab-home" class="tab"></section>
+    <section id="tab-gallery" class="tab" hidden></section>
+    <section id="tab-feed" class="tab" hidden></section>
+    <section id="tab-me" class="tab" hidden></section>
+    <section id="tab-dm" class="tab" hidden></section>
+  </main>
+  <nav class="tabbar">
+    <i class="tb-cap" aria-hidden="true"></i>
+    <button data-tab="home" class="on"><span class="ti"></span><span class="tl">ホーム</span></button>
+    <button data-tab="gallery"><span class="ti"></span><span class="tl">ギャラリー</span></button>
+    <button data-tab="write" class="tb-write" aria-label="書く"><span class="ti"></span><span class="tl">書く</span></button>
+    <button data-tab="me"><span class="ti"></span><span class="tl">自分</span></button>
+    <button data-tab="dm"><span class="ti"></span><span class="tl">質問箱</span><b class="badge" id="dmBadge" hidden></b></button>
+  </nav>
+</div>
+<div id="layers"></div>
+<div id="toast" hidden></div>
+
+<script src="../data.js?v=2612151000"></script>
+<script src="data2.js?v=10"></script>
+<script src="app2.js?v=27"></script>
+</body>
+</html>

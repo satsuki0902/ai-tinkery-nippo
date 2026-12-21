@@ -34,3 +34,6 @@ Google Workspace は大きいアイコンが取れなかったので、丸に文
 
 2026-12-19 に ChatGPT の画像生成で作った（Satsuki のアカウント。文字なしで作り、題はアプリ側で載せる）。元の画像は ~/Downloads/welcolumn_poster_*.png（1254px）。
 main_academy（普通にAIの定義から知りたい。）／main_history（エーアイヒストリー）／main_nippo（AI日報）／main_protools（AI × 専門ソフト）／main_scoop（探偵！AIスクープ）
+
+## 日報の設定アイコン（icons/ui-post-settings.png）
+- 2026-12-21、ChatGPT の画像生成で作成（鉛筆と歯車の線画）。白黒の型（透明PNG 96px）にして、アプリでは文字の色で塗っている。元画像は ~/Downloads/welcolumn_ui_post_settings_src.png。

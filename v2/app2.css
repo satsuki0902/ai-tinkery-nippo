@@ -1139,3 +1139,42 @@ body.editor .favs{padding-top:10px}
 .m-voice .g-tt{display:block}
 .tb-write{z-index:2}
 .mic-help .btn:not(.ghost){background:var(--ink);color:#fff;box-shadow:none}
+
+/* ===== vol.0.15 ===== */
+/* 生成したアイコン：白黒の型を、文字の色で塗る */
+.gi{display:inline-block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.gi-set{--m:url('icons/ui-post-settings.png')}
+/* 日報の名前の行：右端に設定 */
+.post-hd{display:flex;align-items:center;gap:8px}
+.post-hd .who{flex:1;min-width:0}
+.p-set{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:none;margin-right:-6px}
+.p-set:active{background:var(--bg2)}
+/* 設定のメニュー */
+.pmenu{display:flex;flex-direction:column;padding-top:4px}
+.pm-t{margin:2px 0 10px;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmenu>button[data-pm]{display:flex;align-items:center;gap:14px;padding:14px 4px;background:none;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);font-size:15px;font-weight:600}
+.pmenu>button[data-pm] span{display:flex;flex-direction:column;gap:2px}
+.pmenu>button[data-pm] small{font-size:12px;font-weight:500;color:var(--sub)}
+.pmenu>button.danger{color:#e0245e}
+.pmenu .btn{margin-top:12px}
+.pdel h3{margin:4px 0 8px;font-size:17px;font-weight:700}
+.btn.danger{background:#e0245e;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:none}
+.ph-list{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* ホーム：はじめの1画面はこれまでどおり。その下へ「最近の投稿」が続く */
+#tab-home.fit .home-top{height:100%;display:flex;flex-direction:column}
+#tab-home.fit .home-top>*{flex:none}
+#tab-home.fit .home-top .spot-wrap{flex:1 1 auto}
+.recent{padding:18px 0 110px}
+.rc-h{padding:0 16px}
+.rc-tabs{top:-1px}
+.rc-list{display:flex;flex-direction:column}
+.rc{display:flex;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);text-align:left;width:100%;align-items:flex-start}
+.rc-th{flex:none;width:58px;height:58px;border-radius:12px;background-size:cover!important;background-position:center!important;box-shadow:inset 0 0 0 1px rgba(12,16,20,.06)}
+.rc-bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rc-bd small{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.rc-bd b{font-size:14.5px;font-weight:700;line-height:1.4;color:var(--ink)}
+.rc-ex{font-size:12.5px;color:#4a4f55;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pgrid.thumb .tt,.pgrid.thumb .lk{display:none}
+.rc-body.swap{animation:rcIn .28s ease-out}
+@keyframes rcIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.rc-body.swap{animation:none}}

@@ -67,6 +67,7 @@
   const grad = c => `linear-gradient(160deg,${c.grad[0]},${c.grad[1]})`;
   // アイコン：Phosphor Icons（MIT License, Copyright (c) 2023 Phosphor Icons）。普段は線、選択中は塗り
   const ICONS2 = {
+    'trash': 'M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z',
     'microphone': 'M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z',
     'microphone-fill': 'M80,128V64a48,48,0,0,1,96,0v64a48,48,0,0,1-96,0Zm128,0a8,8,0,0,0-16,0,64,64,0,0,1-128,0,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.6A80.11,80.11,0,0,0,208,128Z',
     'camera': 'M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z',
@@ -84,6 +85,7 @@
     'caret-down': 'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z',
   };
   const ICONS = {"sparkle":"M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z","magnifying-glass":"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z","caret-left":"M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z","x":"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z","heart-fill":"M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z","house":"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z","squares-four":"M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z","newspaper":"M88,112a8,8,0,0,1,8-8h80a8,8,0,0,1,0,16H96A8,8,0,0,1,88,112Zm8,40h80a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16ZM232,64V184a24,24,0,0,1-24,24H32A24,24,0,0,1,8,184.11V88a8,8,0,0,1,16,0v96a8,8,0,0,0,16,0V64A16,16,0,0,1,56,48H216A16,16,0,0,1,232,64Zm-16,0H56V184a23.84,23.84,0,0,1-1.37,8H208a8,8,0,0,0,8-8Z","chat-circle":"M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z","fire":"M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z","calendar-check":"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z","heart":"M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z","hand-waving":"M220.17,100,202.86,70a28,28,0,0,0-38.24-10.25,27.69,27.69,0,0,0-9,8.34L138.2,38a28,28,0,0,0-48.48,0A28,28,0,0,0,48.15,74l1.59,2.76A27.67,27.67,0,0,0,38,80.41a28,28,0,0,0-10.24,38.25l40,69.32a87.47,87.47,0,0,0,53.43,41,88.56,88.56,0,0,0,22.92,3,88,88,0,0,0,76.06-132Zm-6.66,62.64A72,72,0,0,1,81.62,180l-40-69.32a12,12,0,0,1,20.78-12L81.63,132a8,8,0,1,0,13.85-8L62,66A12,12,0,1,1,82.78,54L114,108a8,8,0,1,0,13.85-8L103.57,58h0a12,12,0,1,1,20.78-12l33.42,57.9a48,48,0,0,0-5.54,60.6,8,8,0,0,0,13.24-9A32,32,0,0,1,172.78,112a8,8,0,0,0,2.13-10.4L168.23,90A12,12,0,1,1,189,78l17.31,30A71.56,71.56,0,0,1,213.51,162.62ZM184.25,31.71A8,8,0,0,1,194,26a59.62,59.62,0,0,1,36.53,28l.33.57a8,8,0,1,1-13.85,8l-.33-.57a43.67,43.67,0,0,0-26.8-20.5A8,8,0,0,1,184.25,31.71ZM80.89,237a8,8,0,0,1-11.23,1.33A119.56,119.56,0,0,1,40.06,204a8,8,0,0,1,13.86-8,103.67,103.67,0,0,0,25.64,29.72A8,8,0,0,1,80.89,237Z","target":"M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z","users-three":"M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1-7.37-4.89,8,8,0,0,1,0-6.22A8,8,0,0,1,192,112a24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.84,8,57,57,0,0,0-98.16,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z","pencil-simple-line":"M227.32,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H216a8,8,0,0,0,0-16H115.32l112-112A16,16,0,0,0,227.32,73.37ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.69,147.32,64l24-24L216,84.69Z","plus":"M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z","house-fill":"M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z","squares-four-fill":"M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z","newspaper-fill":"M216,48H56A16,16,0,0,0,40,64V184a8,8,0,0,1-16,0V88A8,8,0,0,0,8,88v96.11A24,24,0,0,0,32,208H208a24,24,0,0,0,24-24V64A16,16,0,0,0,216,48ZM176,152H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z","chat-circle-fill":"M232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Z"};
+  const setIco = (s = 22) => `<span class="gi gi-set" style="width:${s}px;height:${s}px" aria-hidden="true"></span>`;
   const ico = (n, s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path${n === 'reel' ? ' fill-rule="evenodd"' : ''} d="${ICONS[n] || ICONS2[n]}"/></svg>`;
   // 写真をそのまま（膜なし）。題の下だけ、すりガラスの帯をCSSで重ねる（Apple Music のカードと同じ）
   const coverBg = c => c.photo ? `url('${String(c.photo).replace(/'/g, '%27')}') center/cover no-repeat,#0c1014` : glow(c);
@@ -264,8 +266,26 @@
       : id === 'channels' ? `<div class="spot-wrap">${spotHtml(mains())}</div>` : id === 'subs' ? subsHtml(subsOf()) : widgetHtml(id, true);
     const extra = on.some(id => !DEF_HOME.includes(id)), el = $('#tab-home');
     el.classList.toggle('roomy', extra); el.classList.toggle('fit', !extra);
-    el.innerHTML = on.map(part).join('') + (extra ? `<div class="home-edit ed-only"><button class="btn ghost" data-act="homeedit">${ico('sliders', 16)}ホームを組む</button></div>` : '');
-    spotInit(); favsInit(); shelfInit();
+    el.innerHTML = `<div class="home-top">${on.map(part).join('') + (extra ? `<div class="home-edit ed-only"><button class="btn ghost" data-act="homeedit">${ico('sliders', 16)}ホームを組む</button></div>` : '')}</div>` + recentHtml();
+    spotInit(); favsInit(); shelfInit(); recentInit();
+  }
+  // 最近の投稿：左にチャネルのポスター、右に時刻・題・本文の書き出し（名前は出さない）。写真・リールはサムネだけ
+  const rcPosts = () => [...postsOf(ME)].sort((a, b) => stamp(b).localeCompare(stamp(a))).slice(0, 80);
+  const rcRow = p => { const c = chOf(p.channel);
+    return `<button class="rc" data-post="${p.id}"><span class="rc-th" style="background:${coverBg(c)}"></span><span class="rc-bd"><small>${when(p)}</small><b>${esc(p.title)}</b><span class="rc-ex">${esc(firstLine(p.text))}</span></span></button>`; };
+  const rcBody = (ps, view) => !ps.length ? '<p class="note" style="margin:14px 16px">まだ日報がありません</p>'
+    : view === 'x' ? `<div class="rc-list">${ps.map(rcRow).join('')}</div>` : `<div class="pgrid ${view} thumb">${ps.map(p => tile(p, chOf(p.channel), view)).join('')}</div>`;
+  function recentHtml() {
+    const view = ['x', 'grid', 'reel'].includes(local.get('recentView', 'x')) ? local.get('recentView', 'x') : 'x', ps = rcPosts();
+    return `<section class="recent" aria-label="最近の投稿"><div class="subg-h rc-h"><b>最近の投稿</b><small>${ps.length}</small></div>
+      <div class="vtabs rc-tabs" role="tablist" style="--i:${['x', 'grid', 'reel'].indexOf(view)}">${VIEWS.map(([k, ic, l]) => `<button role="tab" aria-selected="${k === view}" class="${k === view ? 'on' : ''}" data-rview="${k}" aria-label="${l}">${ico(ic, 22)}</button>`).join('')}<i class="vbar"></i></div>
+      <div class="rc-body">${rcBody(ps, view)}</div></section>`;
+  }
+  function recentInit() {
+    const sec = $('.recent'); if (!sec) return;
+    sec.addEventListener('click', e => { const b = e.target.closest('[data-rview]'); if (!b) return; const v = b.dataset.rview; local.set('recentView', v);
+      $$('[data-rview]', sec).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
+      $('.rc-tabs', sec).style.setProperty('--i', ['x', 'grid', 'reel'].indexOf(v)); const bd = $('.rc-body', sec); bd.innerHTML = rcBody(rcPosts(), v); bd.classList.remove('swap'); void bd.offsetWidth; bd.classList.add('swap'); });
   }
   // サブギャラリー：触れたまま横に動かすと（PCはカーソルを動かすと）、指に近い本ほど少し持ち上がる（macOS の Dock の拡大と同じ考え方）
   function shelfInit() {
@@ -416,15 +436,14 @@
     const refs = (p.refs || []).length ? `<div class="refs">📖 参考文献<br>${p.refs.map(f => `${f.n}) ${esc(f.source)}, ${esc(f.title)}${f.url ? `, <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url)}</a>` : ''}${f.accessed ? ` （参照日：${esc(f.accessed)}）` : ''}`).join('<br>')}</div>` : '';
     const tryBtn = p.tryit && p.user === ME && !String(p.id).startsWith('my-') ? `<a class="btn" href="../?try=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">スマホで試してみる</a>` : '';
     const el = sheet(`<div class="post">
-      <button class="who" data-user="${u.id}">${av(u)}<span><b>${esc(u.name)}</b><small>${chLabel(p)} ・ ${when(p)}</small></span></button>
+      <div class="post-hd"><button class="who" data-user="${u.id}">${av(u)}<span><b>${esc(u.name)}</b><small>${chLabel(p)} ・ ${when(p)}</small></span></button>${String(p.id).startsWith('my-') ? `<button class="p-set" data-pset="${p.id}" aria-label="この日報の設定（編集・投稿日・削除）">${setIco(22)}</button>` : ''}</div>
       ${pics}<h3>${esc(p.title)}</h3><div class="txt">${fmt(p.text)}</div>${refs}
       <div class="rx">${[['like', 'heart', 'いいね'], ['try', 'hand-waving', 'やってみたい'], ['wow', 'sparkle', 'へぇ'], ['more', 'magnifying-glass', 'もっと']].map(([k, e, l]) => `<button data-rx="${k}" class="${m[k] ? 'on' : ''}"><span class="e">${ico(k === 'like' && m[k] ? 'heart-fill' : e, 22)}</span>${r[k]} ${l}</button>`).join('')}</div>
       ${tryBtn}
-      ${String(p.id).startsWith('my-') ? `<button class="btn ghost" data-redate="${p.id}" style="margin-top:8px">${isSched(p) ? '予約の日時を変える' : '投稿日を変える'}</button>` : ''}
       ${p.user !== ME ? `<button class="btn ghost" data-dm="${u.id}" style="margin-top:8px">${esc(u.name)}に質問する</button>` : ''}
       <button class="btn ghost" data-close style="margin-top:8px">閉じる</button></div>`);
     el.addEventListener('click', e => {
-      const rd = e.target.closest('[data-redate]'); if (rd) return redate(rd.dataset.redate);
+      const ps = e.target.closest('[data-pset]'); if (ps) return postMenu(ps.dataset.pset);
       const b = e.target.closest('[data-rx]'); if (!b) return;
       const k = b.dataset.rx; S.rx[id] = S.rx[id] || {}; S.rx[id][k] = !S.rx[id][k]; local.set('rx', S.rx);
       const rr = rxOf(id); b.classList.toggle('on', !!S.rx[id][k]); b.innerHTML = b.innerHTML.replace(/<\/span>\d+/, `</span>${rr[k]}`); if (k === 'like') $('.e', b).innerHTML = ico(S.rx[id][k] ? 'heart-fill' : 'heart', 22);
@@ -634,8 +653,7 @@
     const el = sheet(`<div class="form mic-help"><h3>${head}</h3>
       ${kind === 'none' ? '<p class="mh-p">キーボードのマイクなら話して入れられます。</p>' : `<p class="mh-p">ブラウザから iPhone の「設定」を直接開くことはできないので、次の手順で許可してください。</p><ol class="mh-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`}
       <div class="mh-btns"><button type="button" class="btn" data-mh="kb">${ico('microphone', 16)}キーボードのマイクで話す</button><button type="button" class="btn ghost" data-close>閉じる</button></div></div>`);
-    el.addEventListener('click', e => { if (e.target.closest('[data-mh="kb"]')) { closeTop(); field.focus(); toast('キーボードのマイクを押して話してください'); }
-      else if (e.target.closest('[data-close]')) closeTop(); });
+    el.addEventListener('click', e => { if (e.target.closest('[data-mh="kb"]')) { closeTop(); field.focus(); toast('キーボードのマイクを押して話してください'); } });
   }
   const autoTitle = t => { const s = String(t || '').trim().split(/[。！？!?\n]/)[0].trim(); return s.length > 24 ? s.slice(0, 24) + '…' : s; };
 
@@ -803,6 +821,8 @@
       ti.innerHTML = b.dataset.tab === 'write' ? `<span class="wbtn"><i class="wl"><span class="wh">${ico('pencil-simple-line', 15)}</span></i><i class="wr"><span class="wh">${ico('microphone', 15)}</span></i><b>${ico('plus', 20)}</b></span>` : `<span class="o">${ico(map[b.dataset.tab], 24)}</span><span class="f">${ico(map[b.dataset.tab] + '-fill', 24)}</span>`; });
     requestAnimationFrame(capMove);
   }
+  // 自分の日報を直した・消したときは、ネットを待たずに手元の分で描き直す
+  async function quick() { await load(true); const ft = $('#tab-feed').scrollTop; renderAll(); $('#tab-feed').scrollTop = ft; }
   async function refresh(full) {
     const before = new Set(S.posts.map(p => p.id)); if (full) await load(); else await load();
     const fresh = S.posts.filter(p => !before.has(p.id)).length;
@@ -853,6 +873,53 @@
   function closeSheets() { while (layers().lastElementChild && layers().lastElementChild.classList.contains('sheet')) closeTop(); }
 
   // ========== 投稿日を変える（自分の投稿だけ） ==========
+  // ========== 日報の設定（自分の日報だけ）：内容を編集・投稿日を変える・削除 ==========
+  function postMenu(id) {
+    const p = S.byId[id]; if (!p) return;
+    const el = sheet(`<div class="pmenu"><p class="pm-t">${esc(p.title)}</p>
+      <button type="button" data-pm="edit">${ico('pencil-simple-line', 20)}<span>内容を編集する<small>タイトル・本文・写真</small></span></button>
+      <button type="button" data-pm="date">${ico('calendar-blank', 20)}<span>${isSched(p) ? '予約の日時を変える' : '投稿日を変える'}</span></button>
+      <button type="button" data-pm="del" class="danger">${ico('trash', 20)}<span>削除する</span></button>
+      <button type="button" class="btn ghost" data-close>やめる</button></div>`);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pm]'); if (!b) return; closeTop();
+      ({ edit: editPost, date: redate, del: delPost })[b.dataset.pm](id); });
+  }
+  function editPost(id) {
+    const q0 = local.get('myposts', []).find(x => x.id === id); if (!q0) return toast('この端末で書いた日報だけ直せます');
+    let photos = (q0.photos || []).map(x => ({ ...x }));
+    const el = sheet(`<form class="form"><h3 style="margin:0;font-weight:700;letter-spacing:-.02em">内容を編集する</h3>
+      <label>タイトル</label><div class="mic-in"><input type="text" name="tt" maxlength="40" value="${esc(q0.title)}"><button type="button" class="mic" data-mic="tt" aria-label="タイトルを声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div>
+      <label>本文</label><div class="mic-in"><textarea name="tx">${esc(q0.text || '')}</textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div>
+      <label>写真<span class="opt">（4枚まで・あとから足せます）</span></label><div class="ph-list"></div>
+      <p class="err" style="color:#de4b4b;font-size:12px;margin:8px 0 0" hidden></p>
+      <div style="margin-top:16px">${slideHtml('スライドして保存', '保存しました')}</div></form>`);
+    const f = $('form', el), err = $('.err', f);
+    const drawPh = () => {
+      $('.ph-list', f).innerHTML = photos.map((ph, i) => `<span class="ph-prev"><img src="${esc(ph.src)}" alt=""><button type="button" data-rmi="${i}" aria-label="写真を外す">${ico('x', 12)}</button></span>`).join('')
+        + (photos.length < 4 ? `<label class="ph-add">${ico('camera', 18)}<span>写真を添える</span><input type="file" name="ph" accept="image/*" multiple hidden></label>` : '');
+      const inp = $('input[name=ph]', f); if (inp) inp.addEventListener('change', async () => { for (const fl of [...inp.files].slice(0, 4 - photos.length)) photos.push({ src: await shrink(fl) }); drawPh(); });
+    };
+    drawPh();
+    el._stop = () => { if (VOICE) VOICE.stop(); };
+    f.addEventListener('click', e => {
+      const mic = e.target.closest('[data-mic]'); if (mic) return voiceTo(f[mic.dataset.mic], mic, () => { err.hidden = true; });
+      const rm = e.target.closest('[data-rmi]'); if (rm) { photos.splice(+rm.dataset.rmi, 1); drawPh(); } });
+    const sl = slide($('.slide', f), () => {
+      if (VOICE) VOICE.stop();
+      if (!f.tt.value.trim()) { err.textContent = 'タイトルを入れてください'; err.hidden = false; return false; }
+      const list = local.get('myposts', []); const q = list.find(x => x.id === id); if (!q) return false;
+      Object.assign(q, { title: f.tt.value.trim(), text: f.tx.value.trim(), photos });
+      if (!local.set('myposts', list)) { err.textContent = '端末の保存がいっぱいです。写真を減らしてください'; err.hidden = false; return false; }
+      setTimeout(() => { closeTop(); closeTop(); quick().then(() => { toast('直しました'); openPost(id); }); }, 700); return true; });
+    f.onsubmit = e => { e.preventDefault(); sl.finish(); };
+  }
+  function delPost(id) {
+    const p = S.byId[id];
+    const el = sheet(`<div class="form pdel"><h3>この日報を削除しますか？</h3><p class="mh-p">「${esc(p ? p.title : '')}」を削除します。元に戻せません。</p>
+      <div class="mh-btns"><button type="button" class="btn danger" data-del>${ico('trash', 16)}削除する</button><button type="button" class="btn ghost" data-close>やめる</button></div></div>`);
+    el.addEventListener('click', e => { if (!e.target.closest('[data-del]')) return;
+      local.set('myposts', local.get('myposts', []).filter(x => x.id !== id)); closeTop(); closeTop(); quick().then(() => toast('削除しました')); });
+  }
   function redate(id) {
     const p = S.byId[id]; if (!p) return;
     const el = sheet(`<form class="form"><h3 style="margin:0 0 4px">投稿日を変える</h3>

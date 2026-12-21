@@ -78,3 +78,4 @@
 .cs-over{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6;color:#3a3f45}
 .cs-note{margin:16px 0 0;font-size:11px;color:var(--sub);line-height:1.6}
 @media (prefers-reduced-motion:reduce){.case-cv{transition:none}.case.open .case-bd{animation:none}}
+.cs-map .leaflet-tile-pane{filter:grayscale(1) contrast(.92) brightness(1.06)}

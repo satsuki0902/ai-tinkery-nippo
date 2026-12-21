@@ -38,7 +38,7 @@
         <p class="cs-rnote">今いる場所から、選んだ順にまわるルートで開きます。</p></div>
       <div class="cs-h">海外 <small>地図の外</small></div>
       <ul class="cs-over">${d.overseas.map(([n, c, ps]) => `<li><b>${esc(n)}</b>（${esc(c)}）${ps.map(([u, url, s]) => `<br><span>${esc(s)}</span> <a href="${esc(url)}" target="_blank" rel="noopener">@${esc(u)}</a>`).join('')}</li>`).join('')}</ul>
-      <p class="cs-note">ピンの位置は、投稿の位置情報・住所表記をもとに置いています。市区町村までしか分からない場所は「〇〇付近」として、その中心あたりに置いています。期間限定イベントのピンは開催地を示すもので、今も開催しているとは限りません。地図：© OpenStreetMap contributors © CARTO</p>`;
+      <p class="cs-note">ピンの位置は、投稿の位置情報・住所表記をもとに置いています。市区町村までしか分からない場所は「〇〇付近」として、その中心あたりに置いています。期間限定イベントのピンは開催地を示すもので、今も開催しているとは限りません。地図：© OpenStreetMap contributors</p>`;
   }
 
   // ---------- 地図（Leaflet：開いたときに読み込む） ----------
@@ -88,7 +88,7 @@
     loadLeaflet().then(L => {
       mapEl.innerHTML = '';
       const map = root._map = L.map(mapEl, { zoomControl: true, attributionControl: true, minZoom: 4, maxZoom: 17, zoomSnap: .25, worldCopyJump: false });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '© OpenStreetMap contributors © CARTO' }).addTo(map);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
       map.fitBounds(VIEWS.all);
       d.places.forEach((p, i) => {
         const icon = L.divIcon({ className: 'cs-mk', html: `<span class="cs-pin" style="--c:${COL[p[3]]}" data-n=""></span>`, iconSize: [26, 34], iconAnchor: [13, 33] });

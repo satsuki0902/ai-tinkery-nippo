@@ -179,11 +179,15 @@
       ${u.bio ? `<p class="hp-bio">${esc(u.bio)}</p>` : ''}</div>`;
   }
   // よく使うもの・サービス・推し：丸を横に並べる（はみ出たらこの列だけ横にスクロール）。グループの間に薄い縦線
+  const favKey = (g, it) => `${g.ch}:${it.name}`;
   function favsHtml() {
-    const g = (typeof FAVS !== 'undefined' ? FAVS : []).filter(x => x.items.length); if (!g.length) return '';
-    const set = g.map(x => x.items.map(it => `<div class="fv" title="${esc(it.name)}"><span class="fv-c${it.full ? ' full' : ''}">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<b>${esc(it.txt || it.name.slice(0, 2))}</b>`}</span><span class="nm">${esc(it.name)}</span></div>`).join('')).join('<i class="fv-sep" aria-hidden="true"></i>') + '<i class="fv-sep" aria-hidden="true"></i>';
-    // 東証のモニターのように、ゆっくり横に流れ続ける（最後まで行くと、そのまま最初の ChatGPT へつながる）
-    return `<div class="favs" aria-label="よく使うもの・推し"><div class="fv-track"><div class="fv-set">${set}</div><div class="fv-set" aria-hidden="true">${set}</div></div></div>`;
+    const hide = local.get('favHide', []), ed = !!S.edit;
+    const g = (typeof FAVS !== 'undefined' ? FAVS : []).map(x => ({ ...x, items: x.items.filter(it => ed || !hide.includes(favKey(x, it))) })).filter(x => x.items.length);
+    if (!g.length) return ed ? `<div class="favs-box"><p class="fv-ed">趣味アイコン：ぜんぶ隠しています</p></div>` : '<div class="favs-box"></div>';
+    const set = g.map(x => x.items.map(it => { const k = favKey(x, it), off = hide.includes(k);
+      return `<div class="fv${off ? ' off' : ''}" title="${esc(it.name)}"${ed ? ` role="button" tabindex="0" data-favk="${esc(k)}" aria-pressed="${!off}" aria-label="${esc(it.name)}を${off ? '出す' : '隠す'}"` : ''}><span class="fv-c${it.full ? ' full' : ''}">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<b>${esc(it.txt || it.name.slice(0, 2))}</b>`}${ed ? `<i class="fv-badge">${off ? '+' : '−'}</i>` : ''}</span><span class="nm">${esc(it.name)}</span></div>`; }).join('')).join('<i class="fv-sep" aria-hidden="true"></i>') + '<i class="fv-sep" aria-hidden="true"></i>';
+    // 東証のモニターのように、ゆっくり横に流れ続ける（最後まで行くと、そのまま最初へつながる）。指で横に動かすと回り、はじくと速く回ってから元の速さに戻る
+    return `<div class="favs-box">${ed ? '<p class="fv-ed">趣味アイコン：タップで隠す・出す</p>' : ''}<div class="favs" aria-label="趣味アイコン"><div class="fv-track"><div class="fv-set">${set}</div><div class="fv-set" aria-hidden="true">${set}</div></div></div></div>`;
   }
   // 題：タイトルとサブタイトルだけ（写真の下のすりガラスの帯に乗る）
   // 習字の書体では英字を全角で出す（半角だと細い線の別の字になるため）。名前そのものは変えない
@@ -250,7 +254,7 @@
   const SPINE_H = [1, .9, .96, .86, 1, .93, .88, .97];
   function subsHtml(list) {
     if (!list.length) return '';
-    return `<div class="subg"><div class="subg-h"><b>サブギャラリー</b><small>${list.length}</small></div>
+    return `<div class="subg"><div class="subg-h"><b>サブチャンネル</b><small>${list.length}</small></div>
       <div class="shelf2">${list.map((c, i) => `<button class="spine${c.photo ? ' has-photo' : ''}" data-spine="${c.id}" style="background:${coverBg(c)};--h:${SPINE_H[i % SPINE_H.length]}" aria-label="${esc(c.name)} を開く"><span>${esc(c.en || c.name)}</span></button>`).join('')}
       <button class="spine add ed-only" data-act="newch" aria-label="新しいチャネル">${ico('plus', 18)}</button></div></div>`;
   }
@@ -276,7 +280,30 @@
     sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
     S.shelfLift = x => x == null ? settle() : lift(x);   // 動画の撮影用
   }
-  function favsInit() { const s1 = $('.fv-set'), tr = $('.fv-track'); if (!s1 || !tr) return; const w = s1.getBoundingClientRect().width; if (w) tr.style.setProperty('--dur', (w / 22).toFixed(1) + 's'); }
+  let FV = null;
+  function favsInit() {
+    if (FV) { cancelAnimationFrame(FV.raf); FV = null; }
+    const box = $('.favs'), tr = $('.fv-track'), s1 = $('.fv-set'); if (!box || !tr || !s1) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const st = FV = { x: 0, v: 0, base: reduce || S.edit ? 0 : 22, drag: null, raf: 0, last: performance.now(), frozen: false, noTap: 0 };
+    st.put = () => { const w = s1.getBoundingClientRect().width; if (w) { st.x %= w; if (st.x < 0) st.x += w; } tr.style.transform = `translate3d(${-st.x}px,0,0)`; };
+    st.v = st.base;
+    const tick = now => { if (st.last == null || now < st.last) st.last = now; const dt = Math.min(64, now - st.last) / 1000; st.last = now;
+      if (!st.drag && !st.frozen) { st.v += (st.base - st.v) * Math.min(1, dt * 1.1); st.x += st.v * dt; st.put(); }
+      st.raf = requestAnimationFrame(tick); };
+    st.raf = requestAnimationFrame(tick);
+    box.addEventListener('pointerdown', e => { st.drag = { sx: e.clientX, x0: st.x, lx: e.clientX, lt: e.timeStamp, moved: false, id: e.pointerId }; st.v = 0; });
+    box.addEventListener('pointermove', e => { const d = st.drag; if (!d) return; const dx = e.clientX - d.sx;
+      if (!d.moved) { if (Math.abs(dx) < 6) return; d.moved = true; try { box.setPointerCapture(d.id); } catch (er) {} }
+      const dt = Math.max(8, e.timeStamp - d.lt); st.v = .6 * st.v + .4 * (-(e.clientX - d.lx) / dt * 1000); d.lx = e.clientX; d.lt = e.timeStamp; st.x = d.x0 - dx; st.put(); });
+    const up = () => { const d = st.drag; if (!d) return; st.drag = null; st.last = null;
+      if (d.moved) { st.noTap = Date.now(); st.v = Math.max(-3200, Math.min(3200, st.v * 1.6)); } else st.v = st.base; };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); st.x += e.deltaX; st.v = st.base + e.deltaX * 30; st.put(); }, { passive: false });
+    box.addEventListener('click', e => { const fv = e.target.closest('[data-favk]'); if (!fv || !S.edit || Date.now() - st.noTap < 350) return;
+      const k = fv.dataset.favk, h = local.get('favHide', []); local.set('favHide', h.includes(k) ? h.filter(x => x !== k) : [...h, k]); favsRefresh(); });
+  }
+  function favsRefresh() { const b = $('.favs-box'); if (!b) return; const x = FV ? FV.x : 0; b.outerHTML = favsHtml(); favsInit(); if (FV) { FV.x = x; FV.put(); } }
   function openFollowers() {
     page('フォロワー', `<div class="u-list">${FOLLOWERS().map(u => `<button class="u-row" data-user="${u.id}">${av(u)}<span><b>${esc(u.name)}</b><small>${esc(u.bio || '')}</small></span></button>`).join('')}</div>`);
   }
@@ -506,7 +533,7 @@
       <div class="ser-add"><input type="text" name="sn" maxlength="20" placeholder="例：リーズ・ユナイテッド"><button type="button" class="btn ghost" data-addser>追加</button></div>
       <label>色<span class="opt">（写真がないときのカード）</span></label><div class="pick">${GRADS.map((g, i) => `<button type="button" data-g="${i}" style="background:linear-gradient(160deg,${g[0]},${g[1]});width:36px;height:36px;${c.grad[0] === g[0] ? 'outline:3px solid #0c1014;outline-offset:2px' : ''}"></button>`).join('')}</div>
       <label>ホームの置き場</label><div class="pick seg">${[['main', 'メイン（真ん中のカルーセル）'], ['sub', 'サブ（背表紙）'], ['off', '出さない']].map(([k, l]) => `<button type="button" data-tier="${k}" class="${tierOf(c) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <label>背表紙の英語の名前<span class="opt">（サブギャラリーで使う）</span></label><input type="text" name="en" value="${esc(c.en || '')}" maxlength="24" placeholder="例：Premier League">
+      <label>背表紙の英語の名前<span class="opt">（サブチャンネルで使う）</span></label><input type="text" name="en" value="${esc(c.en || '')}" maxlength="24" placeholder="例：Premier League">
       <label>開いたときの表示</label><div class="pick seg">${VIEWS.map(([k, , l]) => `<button type="button" data-vw="${k}" class="${(c.view || 'x') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       ${isNew ? '' : '<div class="pick" style="margin-top:8px"><button type="button" data-mv="-1">← 前へ</button><button type="button" data-mv="1">後ろへ →</button></div>'}
       <p class="err" style="color:#de4b4b;font-size:12px;margin:8px 0 0" hidden>名前を入れてください</p>
@@ -574,46 +601,65 @@
   }
   // ========== 音声入力（Web Speech API。iPhone の Safari・Android/PC の Chrome で動く。https のときだけ） ==========
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let VOICE = null; // いま聞いているもの
   function voiceTo(field, btn, onText) {
     if (VOICE) { const same = VOICE.btn === btn; VOICE.stop(); if (same) return; }
-    if (!SR) { toast('このブラウザは音声入力に未対応です。キーボードのマイクで話せます'); field.focus(); return; }
+    if (!SR) { micHelp('none', field); return; }
     const rec = new SR(); rec.lang = 'ja-JP'; rec.continuous = true; rec.interimResults = true;
-    let base = field.value, fin = null, on = true;
+    let base = field.value, fin = null, on = true, heard = false;
     const done = () => { btn.classList.remove('rec'); btn.setAttribute('aria-pressed', 'false'); if (VOICE === v) VOICE = null; if (onText) onText(false); };
     const v = { btn, stop() { on = false; try { rec.stop(); } catch (e) {} done(); } };
-    rec.onresult = e => { let f = '', m = ''; for (const r of e.results) { if (r.isFinal) f += r[0].transcript; else m += r[0].transcript; }
+    rec.onaudiostart = () => { heard = true; };
+    rec.onresult = e => { heard = true; let f = '', m = ''; for (const r of e.results) { if (r.isFinal) f += r[0].transcript; else m += r[0].transcript; }
       fin = base + f; field.value = fin + m; if (onText) onText(true); };
-    rec.onerror = e => { if (/not-allowed/.test(e.error)) { on = false; toast('マイクが許可されていません。ブラウザの設定で許可してください'); } else if (e.error === 'audio-capture') { on = false; toast('マイクが見つかりません'); } };
+    rec.onerror = e => { if (/not-allowed/.test(e.error)) { on = false;
+        // 一度聞けていたのに止まったとき（iPhone は話の切れ目で止まり、自動で再開できない）は、許可の問題ではないので静かに終える
+        if (!heard) { v.stop(); micHelp(e.error === 'service-not-allowed' ? 'service' : 'mic', field); } }
+      else if (e.error === 'audio-capture') { on = false; toast('マイクが見つかりません'); } };
     rec.onend = () => { if (fin != null) { base = fin; field.value = fin; fin = null; } // 話の切れ目で止まっても、止めるまで聞き続ける
       if (on && VOICE === v && field.isConnected) { try { rec.start(); return; } catch (e) {} } done(); };
     VOICE = v; btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true');
     try { rec.start(); } catch (e) { done(); }
   }
+  // マイクが使えないとき：ブラウザから iPhone の「設定」アプリを直接開くことはできない（Apple が許していない）ので、手順をその場で出す
+  function micHelp(kind, field) {
+    const chrome = /CriOS/.test(navigator.userAgent);
+    const steps = kind === 'service'
+      ? ['「設定」アプリ →「一般」→「キーボード」', '「音声入力」をオンにする', 'この画面に戻って、もう一度マイクを押す']
+      : !IOS ? ['アドレスバーの左の鍵のマーク（サイトの情報）を押す', '「マイク」を「許可」にする', 'ページを読み込み直して、もう一度マイクを押す']
+      : chrome ? ['「設定」アプリ →「アプリ」→「Chrome」', '「マイク」をオンにする', 'この画面に戻って、もう一度マイクを押す']
+      : ['アドレスバーのメニュー（「ぁあ」か「…」）→「Webサイトの設定」→「マイク」を「許可」', 'メニューに無いとき：「設定」アプリ →「アプリ」→「Safari」→ 下の「マイク」を「許可」', 'この画面に戻って、もう一度マイクを押す'];
+    const head = kind === 'none' ? 'このブラウザは、ページの音声入力に対応していません' : kind === 'service' ? 'iPhone の音声入力がオフになっています' : 'マイクが許可されていません';
+    const el = sheet(`<div class="form mic-help"><h3>${head}</h3>
+      ${kind === 'none' ? '<p class="mh-p">キーボードのマイクなら話して入れられます。</p>' : `<p class="mh-p">ブラウザから iPhone の「設定」を直接開くことはできないので、次の手順で許可してください。</p><ol class="mh-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`}
+      <div class="mh-btns"><button type="button" class="btn" data-mh="kb">${ico('microphone', 16)}キーボードのマイクで話す</button><button type="button" class="btn ghost" data-close>閉じる</button></div></div>`);
+    el.addEventListener('click', e => { if (e.target.closest('[data-mh="kb"]')) { closeTop(); field.focus(); toast('キーボードのマイクを押して話してください'); }
+      else if (e.target.closest('[data-close]')) closeTop(); });
+  }
   const autoTitle = t => { const s = String(t || '').trim().split(/[。！？!?\n]/)[0].trim(); return s.length > 24 ? s.slice(0, 24) + '…' : s; };
 
-  function openWrite(title = '', chPre = '', serPre = '') {
+  function openWrite(title = '', chPre = '', serPre = '', modeIn = '') {
     const mine = myChannels(); let cid = chPre || local.get('homeCh', null) || (mine[0] && mine[0].id); let photo = null;
     if (!mine.some(c => c.id === cid)) cid = mine[0] && mine[0].id;
     // シリーズは任意。前にそのチャネルで選んだものを最初から選んでおく
     const lastSer = local.get('lastSer', {}); let sid = serPre || lastSer[cid] || '';
     const serHtml = () => { const c = chOf(cid), xs = c.series || []; if (!xs.some(x => x.id === sid)) sid = '';
       return xs.length ? `<label>シリーズ<span class="opt">（任意）</span></label><div class="pick ser-pick">${[{ id: '', name: 'なし' }, ...xs].map(x => `<button type="button" data-sid="${x.id}" class="${x.id === sid ? 'on' : ''}">${x.icon ? esc(x.icon) + ' ' : ''}${esc(x.name)}</button>`).join('')}</div>` : ''; };
-    // チャネル：写真を丸く切った小さな円。よく使うものの列と同じ並びを、止めた状態で置き、横にまわしてタップ（vol.0.13）
-    let mode = local.get('wmode', 'text') === 'voice' ? 'voice' : 'text';
-    const clItem = (c, dup) => `<button type="button" class="cl${c.id === cid ? ' on' : ''}" data-cid="${c.id}"${dup ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="${esc(c.name)}"`}><span class="cl-c" style="background:${coverBg(c)}">${c.photo ? '' : `<b>${esc(c.icon || c.name.slice(0, 1))}</b>`}</span><span class="nm">${esc(c.name)}</span></button>`;
-    const copies = Math.max(3, Math.ceil(480 / Math.max(1, mine.length * 66)) + 2);
-    const sets = Array.from({ length: copies }, (_, k) => `<div class="cl-set">${mine.map(c => clItem(c, k > 0)).join('')}</div>`).join('');
+    // 書き方：＋を右へはじく＝話す／左へはじく＝テキスト。タップだけなら前回の書き方。その書き方だけを出す
+    const mode = modeIn === 'voice' || modeIn === 'text' ? modeIn : (local.get('wmode', 'text') === 'voice' ? 'voice' : 'text'); local.set('wmode', mode);
+    // チャネル：写真を丸く切った小さな円。メイン→サブチャンネルの順に左から。端で止まる（ホームに出さないチャネルは、いま選んでいるときだけ最後に）
+    const list = [...mains(), ...subsOf()]; const cur = chOf(cid); if (cur && !list.some(c => c.id === cid)) list.push(cur);
+    const clItem = c => `<button type="button" class="cl${c.id === cid ? ' on' : ''}" data-cid="${c.id}" aria-label="${esc(c.name)}"><span class="cl-c" style="background:${coverBg(c)}">${c.photo ? '' : `<b>${esc(c.icon || c.name.slice(0, 1))}</b>`}</span><span class="nm">${esc(c.name)}</span></button>`;
     const el = sheet(`<form class="form wform m-${mode}">
-      <div class="w-top"><h3>今日の日報を書く</h3>
-        <div class="w-mode" role="tablist" aria-label="書き方"><i></i><button type="button" role="tab" data-wm="text">${ico('pencil-simple-line', 15)}テキスト</button><button type="button" role="tab" data-wm="voice">${ico('microphone', 15)}話す</button></div></div>
+      <div class="w-top"><h3>${mode === 'voice' ? `${ico('microphone', 18)}話して書く` : `${ico('pencil-simple-line', 18)}テキストで書く`}</h3></div>
       <p class="note w-note">試作版：投稿はこの端末の中だけに保存されます</p>
+      <div class="g-tt"><label>タイトル</label><div class="mic-in"><input type="text" name="tt" maxlength="40" value="${esc(title)}" placeholder="${mode === 'voice' ? 'ひとことで（空なら、話した最初のひとこと）' : 'ひとことで'}"><button type="button" class="mic" data-mic="tt" aria-label="タイトルを声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
       <div class="g-voice"><button type="button" class="vbig" data-mic="tx" aria-label="話して書く" aria-pressed="false">${ico('microphone-fill', 34)}</button>
         <p class="vhint">タップして話す</p></div>
-      <div class="g-ch"><label>チャネル<b class="cl-cur"></b></label><div class="chloop" aria-label="チャネル（横にまわしてタップ）"><div class="cl-track">${sets}</div></div></div>
+      <div class="g-tx"><label>${mode === 'voice' ? '話した内容' : '本文'}</label><div class="mic-in"><textarea name="tx" placeholder="${mode === 'voice' ? '話した言葉が、ここに出ます（あとから直せます）' : 'やったこと・わかったこと。出所は [1] のように番号で'}"></textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
+      <div class="g-ch"><label>チャネル<b class="cl-cur"></b></label><div class="chloop" aria-label="チャネル（横にスクロールしてタップ）"><div class="cl-track">${list.map(clItem).join('')}</div></div></div>
       <div class="ser-slot">${serHtml()}</div>
-      <div class="g-tt"><label>タイトル</label><div class="mic-in"><input type="text" name="tt" maxlength="40" value="${esc(title)}" placeholder="ひとことで"><button type="button" class="mic" data-mic="tt" aria-label="タイトルを声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
-      <div class="g-tx"><label><span class="l-text">本文</span><span class="l-voice">話した内容<span class="opt">（題は最初のひとことから付けます）</span></span></label><div class="mic-in"><textarea name="tx" placeholder="やったこと・わかったこと。出所は [1] のように番号で"></textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
       <div class="g-ph"><div class="photo-in"><label class="ph-add">${ico('camera', 18)}<span>写真を添える</span><input type="file" name="ph" accept="image/*" hidden></label><span class="ph-prev" hidden><img alt=""><button type="button" data-rmphoto aria-label="写真を外す">${ico('x', 12)}</button></span></div></div>
       <div class="g-when"><label>投稿日<span class="opt">（過去にも先にも置ける）</span></label>
       <div class="when-pick"><button type="button" class="wp on" data-wp="now">今すぐ</button><button type="button" class="wp" data-wp="set">${ico('calendar-blank', 16)}日時を選ぶ</button></div>
@@ -621,56 +667,38 @@
       <p class="err" style="color:#de4b4b;font-size:12px;margin:8px 0 0" hidden></p>
       <div class="g-slide" style="margin-top:16px">${slideHtml('スライドして投稿')}</div></form>`);
     const f = $('form', el), err = $('.err', f);
-    let wmode = 'now', ttAuto = !title;
+    let wmode = 'now';
     const curName = () => { const c = chOf(cid); $('.cl-cur', f).textContent = c ? c.name : ''; };
     curName();
-    // --- チャネルの輪：指で横にまわす（慣性つき・端がない） ---
-    const loop = $('.chloop', f), track = $('.cl-track', f), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let setW = 0, x = 0, vx = 0, raf = 0, drag = null;
-    const put = () => { if (setW) { x %= setW; if (x > 0) x -= setW; } track.style.transform = `translate3d(${x}px,0,0)`; };
-    const centerOn = id => { const s = $$('.cl-set', track)[1], b = s && $(`[data-cid="${id}"]`, s); setW = $('.cl-set', track).getBoundingClientRect().width;
-      if (b) x = -(s.offsetLeft + b.offsetLeft + b.offsetWidth / 2 - loop.clientWidth / 2); put(); };
-    requestAnimationFrame(() => centerOn(cid));
-    loop.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); vx = 0; drag = { sx: e.clientX, x0: x, lx: e.clientX, lt: e.timeStamp, moved: false, id: e.pointerId }; });
-    loop.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.sx;
-      if (!drag.moved) { if (Math.abs(dx) < 7) return; drag.moved = true; try { loop.setPointerCapture(drag.id); } catch (er) {} loop.classList.add('drag'); }
-      const dt = Math.max(1, e.timeStamp - drag.lt); vx = .7 * vx + .3 * ((e.clientX - drag.lx) / dt * 16); drag.lx = e.clientX; drag.lt = e.timeStamp; x = drag.x0 + dx; put(); });
-    const up = () => { if (!drag) return; const moved = drag.moved; drag = null; loop.classList.remove('drag'); if (!moved) return; loop._noTap = Date.now();
-      if (reduce) return; const step = () => { vx *= .95; if (Math.abs(vx) < .25) return; x += vx; put(); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
-    loop.addEventListener('pointerup', up); loop.addEventListener('pointercancel', up);
-    loop.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); cancelAnimationFrame(raf); x -= e.deltaX; put(); }, { passive: false });
-    el._stop = () => { cancelAnimationFrame(raf); if (VOICE) VOICE.stop(); };
-    // --- 声：話した内容は本文へ。題が空なら、最初のひとことを題に ---
+    // 左端から並べる。選んでいるチャネルが見えないときだけ、見えるところまで送る
+    const loop = $('.chloop', f);
+    requestAnimationFrame(() => { const b = $('.cl.on', loop); if (!b) return; const r = b.getBoundingClientRect(), lr = loop.getBoundingClientRect();
+      if (r.right > lr.right - 12) loop.scrollLeft += r.right - lr.right + 40; });
+    el._stop = () => { if (VOICE) VOICE.stop(); };
     const vhint = $('.vhint', f);
-    const onVoice = live => { if (ttAuto && f.tx.value.trim()) f.tt.value = autoTitle(f.tx.value); err.hidden = true;
+    const onVoice = () => { err.hidden = true;
       vhint.textContent = $('.vbig', f).classList.contains('rec') ? '聞いています… もう一度タップで止める' : (f.tx.value.trim() ? 'タップで続きを話す' : 'タップして話す'); };
-    const setMode = m => { if (VOICE) VOICE.stop(); mode = m; f.classList.toggle('m-text', m === 'text'); f.classList.toggle('m-voice', m === 'voice'); local.set('wmode', m);
-      $$('[data-wm]', f).forEach(b => b.setAttribute('aria-selected', String(b.dataset.wm === m)));
-      f.tx.placeholder = m === 'voice' ? '話した言葉が、ここに出ます（あとから直せます）' : 'やったこと・わかったこと。出所は [1] のように番号で'; };
-    setMode(mode);
     const noteW = () => { const n = $('.when-note', f); if (wmode === 'now' || !f.wd.value) { n.hidden = true; return; }
       const [d, t] = f.wd.value.split('T'); const fut = f.wd.value > nowStamp();
       n.textContent = fut ? `${md(d)}（${WD[parseD(d).getDay()]}）${t} に公開します。それまでは自分にだけ見えます` : `${md(d)}（${WD[parseD(d).getDay()]}）${t} の日報として、その日に並びます`; n.hidden = false; };
     f.wd.addEventListener('input', noteW);
     f.addEventListener('click', e => {
-      const wm = e.target.closest('[data-wm]'); if (wm) return setMode(wm.dataset.wm);
-      const mic = e.target.closest('[data-mic]'); if (mic) { const fld = f[mic.dataset.mic]; if (mic.dataset.mic === 'tt') ttAuto = false;
-        voiceTo(fld, mic, mic.dataset.mic === 'tx' ? onVoice : () => { err.hidden = true; }); if (mic.classList.contains('vbig')) onVoice(); return; }
+      const mic = e.target.closest('[data-mic]'); if (mic) { voiceTo(f[mic.dataset.mic], mic, mic.dataset.mic === 'tx' ? onVoice : () => { err.hidden = true; }); if (mic.classList.contains('vbig')) onVoice(); return; }
       if (e.target.closest('[data-rmphoto]')) { photo = null; f.ph.value = ''; $('.ph-prev', f).hidden = true; return; }
       const wp = e.target.closest('[data-wp]'); if (wp) { wmode = wp.dataset.wp; $$('[data-wp]', f).forEach(x => x.classList.toggle('on', x === wp)); f.wd.hidden = wmode === 'now'; if (wmode === 'set' && !f.wd.value) f.wd.value = nowStamp(); noteW(); return; }
       const sb = e.target.closest('[data-sid]'); if (sb) { sid = sb.dataset.sid; $$('[data-sid]', f).forEach(x => x.classList.toggle('on', x === sb)); return; }
-      const b = e.target.closest('[data-cid]'); if (!b) return; if (loop._noTap && Date.now() - loop._noTap < 350) return;
+      const b = e.target.closest('[data-cid]'); if (!b) return;
       cid = b.dataset.cid; $$('[data-cid]', f).forEach(x => x.classList.toggle('on', x.dataset.cid === cid)); curName();
       sid = (local.get('lastSer', {}))[cid] || ''; $('.ser-slot', f).innerHTML = serHtml(); err.hidden = true; });
-    f.tt.addEventListener('input', () => { err.hidden = true; ttAuto = !f.tt.value; });
+    f.tt.addEventListener('input', () => { err.hidden = true; });
     f.ph.addEventListener('change', async () => { const fl = f.ph.files[0]; if (!fl) return; photo = await shrink(fl); const pv = $('.ph-prev', f); $('img', pv).src = photo; pv.hidden = false; });
     const sl = slide($('.slide', f), () => post());
     f.onsubmit = e => { e.preventDefault(); sl.finish(); };
     const post = () => {
       if (VOICE) VOICE.stop();
       if (!cid) { err.textContent = 'チャネルを選んでください'; err.hidden = false; return false; }
-      if (!f.tt.value.trim() && f.tx.value.trim()) f.tt.value = autoTitle(f.tx.value);
-      if (!f.tt.value.trim()) { err.textContent = mode === 'voice' ? 'マイクを押して話してください' : 'タイトルを入れてください'; err.hidden = false; return false; }
+      if (!f.tt.value.trim() && mode === 'voice' && f.tx.value.trim()) f.tt.value = autoTitle(f.tx.value);
+      if (!f.tt.value.trim()) { err.textContent = mode === 'voice' ? 'タイトルを入れるか、マイクを押して話してください' : 'タイトルを入れてください'; err.hidden = false; return false; }
       const now = new Date(); const [wdD, wdT] = wmode === 'set' && f.wd.value ? f.wd.value.split('T') : [TODAY_S, `${pad(now.getHours())}:${pad(now.getMinutes())}`];
       if (sid) { const ls = local.get('lastSer', {}); ls[cid] = sid; local.set('lastSer', ls); }
       const p = { id: 'my-' + now.getTime(), user: ME, channel: cid, series: sid || undefined, date: wdD, time: wdT, title: f.tt.value.trim(), text: f.tx.value.trim(), photos: photo ? [{ src: photo }] : [], refs: [] };
@@ -728,13 +756,26 @@
     cap.style.opacity = '1'; cap.style.width = b.offsetWidth + 'px'; cap.style.transform = `translateX(${b.offsetLeft}px)`;
   }
   window.addEventListener('resize', () => capMove());
-  // 書くタブ：いま開いているチャネル（なければホームの真ん中のチャネル）に書く
-  function writeFromTab(btn) {
+  // 書くタブ：いま開いているチャネル（なければホームの真ん中のチャネル）に書く。mode＝'voice'｜'text'（タップだけなら前回の書き方）
+  function writeFromTab(btn, mode) {
     const pg = [...layers().children].reverse().find(x => x.classList.contains('page') && x.dataset.ch);
     const cid = pg ? pg.dataset.ch : curNb(); const sid = pg ? ($('.pbody', pg).dataset.sid || '') : '';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return openWrite('', cid, sid);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return openWrite('', cid, sid, mode);
     btn.classList.remove('pressed'); void btn.offsetWidth; btn.classList.add('pressed');
-    setTimeout(() => btn.classList.remove('pressed'), 260); openWrite('', cid, sid); // vol.0.13：ワンタップですぐ開く
+    setTimeout(() => btn.classList.remove('pressed'), 260); openWrite('', cid, sid, mode); // ワンタップですぐ開く
+  }
+  // ＋を押したまま右へはじく＝マイクで話す、左へはじく＝テキスト。はじく間、茶色の札がにゅっと伸びて、うっすらアイコンが見える
+  function flickInit() {
+    const b = $('.tabbar .tb-write'); if (!b || b._flick) return; b._flick = true;
+    const wb = () => $('.wbtn', b); let d = null;
+    const show = dx => { const k = Math.max(-1, Math.min(1, dx / 56)); const w = wb(); if (!w) return;
+      w.style.setProperty('--r', Math.max(0, k).toFixed(3)); w.style.setProperty('--l', Math.max(0, -k).toFixed(3)); w.style.setProperty('--fx', k.toFixed(3)); };
+    b.addEventListener('pointerdown', e => { d = { sx: e.clientX, dx: 0, id: e.pointerId }; try { b.setPointerCapture(e.pointerId); } catch (er) {} const w = wb(); if (w) w.classList.add('hold'); });
+    b.addEventListener('pointermove', e => { if (!d) return; d.dx = e.clientX - d.sx; if (Math.abs(d.dx) > 6) show(d.dx); });
+    const end = e => { if (!d) return; const dx = d.dx; d = null; const w = wb(); if (w) w.classList.remove('hold'); show(0);
+      if (e.type === 'pointercancel' || Math.abs(dx) < 26) return; // 短い動きはタップとして、ふつうの click に任せる
+      b._flickAt = Date.now(); writeFromTab(b, dx > 0 ? 'voice' : 'text'); };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
   }
   function renderMe() {
     const u = userOf(ME), ps = postsOf(ME), chs = S.channels.filter(c => c.owner === ME);
@@ -751,13 +792,15 @@
     S.edit = edit; document.body.classList.toggle('editor', edit); local.set('mode', edit ? 'edit' : 'view');
     const b = $('#modeBtn'); if (b) { b.classList.toggle('on', edit); b.setAttribute('aria-pressed', String(edit)); b.setAttribute('aria-label', edit ? '閲覧モードにもどす' : '編集モードにする');
       b.innerHTML = `${ico('pencil-simple-line', 18)}<span>${edit ? '編集中' : ''}</span>`; }
+    if (typeof favsRefresh === 'function' && $('.favs-box')) favsRefresh();
     if (!quiet) toast(edit ? '編集モード：ノートの写真・アイコンや、予約中の日報が出ます' : '閲覧モード：みんなに見えている画面です');
   }
   // 下のタブ：絵文字をやめて線のアイコン。選択中は塗り（Instagram と同じ）。文字は読み上げ用に残す
   function tabIcons() {
+    flickInit();
     const map = { home: 'house', gallery: 'squares-four', me: 'user', feed: 'newspaper', dm: 'chat-circle' };
     $$('.tabbar button').forEach(b => { const ti = $('.ti', b); if (!ti || ti.dataset.done) return; ti.dataset.done = '1';
-      ti.innerHTML = b.dataset.tab === 'write' ? `<span class="wbtn"><i class="wl"></i><i class="wr"></i><b>${ico('plus', 20)}</b></span>` : `<span class="o">${ico(map[b.dataset.tab], 24)}</span><span class="f">${ico(map[b.dataset.tab] + '-fill', 24)}</span>`; });
+      ti.innerHTML = b.dataset.tab === 'write' ? `<span class="wbtn"><i class="wl"><span class="wh">${ico('pencil-simple-line', 15)}</span></i><i class="wr"><span class="wh">${ico('microphone', 15)}</span></i><b>${ico('plus', 20)}</b></span>` : `<span class="o">${ico(map[b.dataset.tab], 24)}</span><span class="f">${ico(map[b.dataset.tab] + '-fill', 24)}</span>`; });
     requestAnimationFrame(capMove);
   }
   async function refresh(full) {
@@ -803,7 +846,7 @@
       if (a === 'homeedit') return openHomeEdit();
       if (a === 'data') return openData();
     }
-    const tb = t.closest('.tabbar button'); if (tb) return tb.dataset.tab === 'write' ? writeFromTab(tb) : go(tb.dataset.tab);
+    const tb = t.closest('.tabbar button'); if (tb) return tb.dataset.tab === 'write' ? (Date.now() - (tb._flickAt || 0) < 500 ? null : writeFromTab(tb)) : go(tb.dataset.tab);
     if (t.closest('#meMini')) return openUser(ME);
     if (t.closest('#newpill')) { $('#newpill').hidden = true; $('#tab-feed').scrollTo({ top: 0, behavior: 'smooth' }); }
   });
@@ -893,10 +936,10 @@ ${posts.map(postMd).join('\n')}`;
   // ========== ホームのウィジェット（自由に組める） ==========
   const WIDGETS = [
     { id: 'profile', name: 'プロフィール', desc: 'アイコン・名前・投稿・フォロワー・フォロー中・説明' },
-    { id: 'favs', name: 'よく使うもの・推し', desc: 'モノ・サービス・推しのアイコンを丸で並べる' },
+    { id: 'favs', name: '趣味アイコン', desc: 'モノ・サービス・推しのアイコンを丸で並べる' },
     { id: 'stories', name: 'ストーリー', desc: '自分のストーリーのアーカイブ' },
     { id: 'channels', name: 'メインのチャネル', desc: '奥行きのあるカルーセル' },
-    { id: 'subs', name: 'サブギャラリー', desc: 'サブのチャネルを背表紙で並べる' },
+    { id: 'subs', name: 'サブチャンネル', desc: 'サブのチャネルを背表紙で並べる' },
     { id: 'week', name: '今週のカレンダー', desc: '書いた日に点がつく' },
     { id: 'sched', name: '予約中の日報', desc: '公開を待っている日報' },
     { id: 'style', name: 'わたしの型', desc: '癖と、AI で作った型' },
@@ -969,6 +1012,6 @@ ${posts.map(postMd).join('\n')}`;
     }, 60000);
   })();
   // 動画の撮影用：カルーセルの位置と、アイコンの列の流れを、決めた値で止める
-  const favSet = x => { const tr = $('.fv-track'); if (tr) { tr.style.animation = 'none'; tr.style.transform = `translateX(${-x}px)`; } };
-  window.__v2 = { S, go, openPost, openUser, openStory, openWrite, openChannel, setMode, favSet, flipOpen, writeFromTab };
+  const favSet = x => { if (FV) { FV.frozen = true; FV.x = x; FV.put(); } };
+  window.__v2 = { fv: () => FV, micHelp, S, go, openPost, openUser, openStory, openWrite, openChannel, setMode, favSet, flipOpen, writeFromTab };
 })();

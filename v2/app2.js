@@ -183,13 +183,16 @@
   // よく使うもの・サービス・推し：丸を横に並べる（はみ出たらこの列だけ横にスクロール）。グループの間に薄い縦線
   const favKey = (g, it) => `${g.ch}:${it.name}`;
   function favsHtml() {
-    const hide = local.get('favHide', []), ed = !!S.edit;
+    const hide = local.get('favHide', []), ed = !!S.edit, rowOff = !!local.get('favOff', false);
+    // 列ごと隠す（編集モードで切り替え）。隠したときは見る画面に何も出さず、上に詰める
+    const rowBtn = `<button type="button" class="fv-row" data-favrow>${rowOff ? '列を表示する' : '列ごと隠す'}</button>`;
+    if (rowOff) return ed ? `<div class="favs-box is-off"><div class="fv-ed"><span>趣味アイコン：列ごと隠しています</span>${rowBtn}</div></div>` : '<div class="favs-box is-off"></div>';
     const g = (typeof FAVS !== 'undefined' ? FAVS : []).map(x => ({ ...x, items: x.items.filter(it => ed || !hide.includes(favKey(x, it))) })).filter(x => x.items.length);
     if (!g.length) return ed ? `<div class="favs-box"><p class="fv-ed">趣味アイコン：ぜんぶ隠しています</p></div>` : '<div class="favs-box"></div>';
     const set = g.map(x => x.items.map(it => { const k = favKey(x, it), off = hide.includes(k);
       return `<div class="fv${off ? ' off' : ''}" title="${esc(it.name)}"${ed ? ` role="button" tabindex="0" data-favk="${esc(k)}" aria-pressed="${!off}" aria-label="${esc(it.name)}を${off ? '出す' : '隠す'}"` : ''}><span class="fv-c${it.full ? ' full' : ''}">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<b>${esc(it.txt || it.name.slice(0, 2))}</b>`}${ed ? `<i class="fv-badge">${off ? '+' : '−'}</i>` : ''}</span><span class="nm">${esc(it.name)}</span></div>`; }).join('')).join('<i class="fv-sep" aria-hidden="true"></i>') + '<i class="fv-sep" aria-hidden="true"></i>';
     // 東証のモニターのように、ゆっくり横に流れ続ける（最後まで行くと、そのまま最初へつながる）。指で横に動かすと回り、はじくと速く回ってから元の速さに戻る
-    return `<div class="favs-box">${ed ? '<p class="fv-ed">趣味アイコン：タップで隠す・出す</p>' : ''}<div class="favs" aria-label="趣味アイコン"><div class="fv-track"><div class="fv-set">${set}</div><div class="fv-set" aria-hidden="true">${set}</div></div></div></div>`;
+    return `<div class="favs-box">${ed ? `<div class="fv-ed"><span>趣味アイコン：タップで隠す・出す</span>${rowBtn}</div>` : ''}<div class="favs" aria-label="趣味アイコン"><div class="fv-track"><div class="fv-set">${set}</div><div class="fv-set" aria-hidden="true">${set}</div></div></div></div>`;
   }
   // 題：タイトルとサブタイトルだけ（写真の下のすりガラスの帯に乗る）
   // 習字の書体では英字を全角で出す（半角だと細い線の別の字になるため）。名前そのものは変えない
@@ -333,6 +336,8 @@
     box.addEventListener('click', e => { const fv = e.target.closest('[data-favk]'); if (!fv || !S.edit || Date.now() - st.noTap < 350) return;
       const k = fv.dataset.favk, h = local.get('favHide', []); local.set('favHide', h.includes(k) ? h.filter(x => x !== k) : [...h, k]); favsRefresh(); });
   }
+  document.addEventListener('click', e => { if (!e.target.closest('[data-favrow]') || !S.edit) return;
+    const off = !local.get('favOff', false); local.set('favOff', off); favsRefresh(); toast(off ? '趣味アイコンの列を隠しました' : '趣味アイコンの列を表示しました'); });
   function favsRefresh() { const b = $('.favs-box'); if (!b) return; const x = FV ? FV.x : 0; b.outerHTML = favsHtml(); favsInit(); if (FV) { FV.x = x; FV.put(); } }
   function openFollowers() {
     page('フォロワー', `<div class="u-list">${FOLLOWERS().map(u => `<button class="u-row" data-user="${u.id}">${av(u)}<span><b>${esc(u.name)}</b><small>${esc(u.bio || '')}</small></span></button>`).join('')}</div>`);

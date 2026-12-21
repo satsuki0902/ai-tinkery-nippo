@@ -699,6 +699,13 @@
       catch (e) { toast(e.message); } btn.classList.remove('busy'); if (onText) onText(false); });
   }
   const DEF_VSTYLE = '話し言葉を、読みやすい日報の文に整える。内容は足さない・変えない。';
+  // 長い文を大きく開く：閉じるとき（完了・外をタップ）に、直した内容を元の欄へ戻す
+  function openBigText(field, label) {
+    const el = sheet(`<div class="form bigtx"><div class="bt-h"><h3>${esc(label)}</h3><button type="button" class="btn bt-done" data-btdone>完了</button></div><textarea name="bt" aria-label="${esc(label)}">${esc(field.value)}</textarea></div>`, 'tall');
+    const ta = $('textarea', el);
+    el._stop = () => { field.value = ta.value; field.dispatchEvent(new Event('input', { bubbles: true })); };
+    el.addEventListener('click', e => { if (e.target.closest('[data-btdone]')) closeTop(); });
+  }
   const autoTitle = t => { const s = String(t || '').trim().split(/[。！？!?\n]/)[0].trim(); return s.length > 24 ? s.slice(0, 24) + '…' : s; };
 
   function openWrite(title = '', chPre = '', serPre = '', modeIn = '') {
@@ -707,7 +714,7 @@
     // シリーズは任意。前にそのチャネルで選んだものを最初から選んでおく
     const lastSer = local.get('lastSer', {}); let sid = serPre || lastSer[cid] || '';
     const serHtml = () => { const c = chOf(cid), xs = c.series || []; if (!xs.some(x => x.id === sid)) sid = '';
-      return xs.length ? `<label>シリーズ<span class="opt">（任意）</span></label><div class="pick ser-pick">${[{ id: '', name: 'なし' }, ...xs].map(x => `<button type="button" data-sid="${x.id}" class="${x.id === sid ? 'on' : ''}">${x.icon ? esc(x.icon) + ' ' : ''}${esc(x.name)}</button>`).join('')}</div>` : ''; };
+      return xs.length ? `<label>シリーズ</label><div class="pick ser-pick">${[{ id: '', name: 'なし' }, ...xs].map(x => `<button type="button" data-sid="${x.id}" class="${x.id === sid ? 'on' : ''}">${x.icon ? esc(x.icon) + ' ' : ''}${esc(x.name)}</button>`).join('')}</div>` : ''; };
     // 書き方：＋を右へはじく＝話す／左へはじく＝テキスト。タップだけなら前回の書き方。その書き方だけを出す
     const mode = modeIn === 'voice' || modeIn === 'text' ? modeIn : (local.get('wmode', 'text') === 'voice' ? 'voice' : 'text'); local.set('wmode', mode);
     // チャネル：写真を丸く切った小さな円。メイン→サブチャンネルの順に左から。端で止まる（ホームに出さないチャネルは、いま選んでいるときだけ最後に）
@@ -718,14 +725,15 @@
       <p class="note w-note">試作版：投稿はこの端末の中だけに保存されます</p>
       <div class="g-tt"><label>タイトル</label><div class="mic-in"><input type="text" name="tt" maxlength="40" value="${esc(title)}" placeholder="${mode === 'voice' ? 'ひとことで（空なら、話した最初のひとこと）' : 'ひとことで'}"><button type="button" class="mic" data-mic="tt" aria-label="タイトルを声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
       <div class="g-voice"><button type="button" class="vbig" data-mic="tx" aria-label="話して書く" aria-pressed="false">${ico('microphone-fill', 34)}</button>
-        <p class="vhint">タップして話す</p>
-        <details class="v-style"><summary>${ico('sliders', 14)}整え方<span class="vs-now"></span></summary><textarea name="vs" rows="3" placeholder="例：です・ます調にしない。箇条書き3つにまとめる"></textarea><p class="vs-note">AI（Cloudflare の Gemma）が、話した内容をこの指示に合わせて整えます。「わたしの型」があれば、それも使います。</p></details></div>
-      <div class="g-tx"><label>${mode === 'voice' ? '話した内容' : '本文'}</label><div class="mic-in"><textarea name="tx" placeholder="${mode === 'voice' ? '話した言葉が、ここに出ます（あとから直せます）' : 'やったこと・わかったこと。出所は [1] のように番号で'}"></textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div>
-        <details class="v-raw" hidden><summary>話したまま（整える前）</summary><p class="v-raw-t"></p><button type="button" class="btn ghost" data-useraw>話したままを本文にする</button></details></div>
+        <p class="vhint">タップして話す</p></div>
+      <div class="g-tx"><div class="v-tools">
+        <details class="v-style"><summary>${ico('sliders', 14)}整え方<span class="vs-now"></span></summary><textarea name="vs" rows="3" placeholder="例：です・ます調にしない。箇条書き3つにまとめる"></textarea></details>
+        <details class="v-raw"><summary>${ico('microphone', 14)}話したまま</summary><p class="v-raw-t"></p><button type="button" class="btn ghost" data-useraw>話したままを本文にする</button></details></div>
+        <label>${mode === 'voice' ? '話した内容' : '本文'}</label><div class="mic-in"><textarea name="tx" placeholder="${mode === 'voice' ? '話した言葉が、ここに出ます（あとから直せます）' : 'やったこと・わかったこと。出所は [1] のように番号で'}"></textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
       <div class="g-ch"><label>チャネル<b class="cl-cur"></b></label><div class="chloop" aria-label="チャネル（横にスクロールしてタップ）"><div class="cl-track">${list.map(clItem).join('')}</div></div></div>
       <div class="ser-slot">${serHtml()}</div>
       <div class="g-ph"><div class="photo-in"><label class="ph-add">${ico('camera', 18)}<span>写真を添える</span><input type="file" name="ph" accept="image/*" hidden></label><span class="ph-prev" hidden><img alt=""><button type="button" data-rmphoto aria-label="写真を外す">${ico('x', 12)}</button></span></div></div>
-      <div class="g-when"><label>投稿日<span class="opt">（過去にも先にも置ける）</span></label>
+      <div class="g-when"><label>投稿日</label>
       <div class="when-pick"><button type="button" class="wp on" data-wp="now">今すぐ</button><button type="button" class="wp" data-wp="set">${ico('calendar-blank', 16)}日時を選ぶ</button></div>
       <input type="datetime-local" name="wd" class="wd" hidden><p class="when-note" hidden></p></div>
       <p class="err" style="color:#de4b4b;font-size:12px;margin:8px 0 0" hidden></p>
@@ -743,6 +751,7 @@
     const vs = f.vs; vs.value = local.get('voiceStyle', DEF_VSTYLE); const vsNow = () => { $('.vs-now', f).textContent = '：' + (vs.value.trim() || '指定なし'); }; vsNow();
     vs.addEventListener('input', () => { local.set('voiceStyle', vs.value); vsNow(); });
     $('.v-style', f).hidden = !VOICE_URL(); // 整えるのは Cloudflare につながっているときだけ
+    if (mode === 'voice') { f.tx.readOnly = true; f.tx.addEventListener('click', () => openBigText(f.tx, '話した内容')); }
     const bigMic = btn => {
       if (!VOICE_URL()) { voiceTo(f.tx, btn, onVoice); onVoice(); return; }
       if (REC) { REC.stop(); return; }
@@ -754,7 +763,7 @@
           const j = await voiceSend(blob, 'edit', { style: vs.value.trim(), mystyle: local.get('mystyle', ''), channel: (chOf(cid) || {}).name, before: f.tx.value.trim() });
           raws.push(j.raw); f.tx.value = f.tx.value.trim() ? f.tx.value.replace(/\s+$/, '') + '\n\n' + j.body : j.body;
           if (!f.tt.value.trim() && j.title) f.tt.value = j.title;
-          const rd = $('.v-raw', f); rd.hidden = false; $('.v-raw-t', f).textContent = raws.join('\n\n');
+          $('.v-raw-t', f).textContent = raws.join('\n\n');
           vhint.textContent = j.warn || 'できました。続けるなら、もう一度タップして話す';
         } catch (e) { vhint.textContent = e.message + '。もう一度タップして話す'; }
         btn.classList.remove('busy'); err.hidden = true;
@@ -768,7 +777,7 @@
     f.wd.addEventListener('input', noteW);
     f.addEventListener('click', e => {
       const mic = e.target.closest('[data-mic]'); if (mic) { if (mic.classList.contains('vbig')) return bigMic(mic); return micTo(f[mic.dataset.mic], mic, () => { err.hidden = true; }); }
-      if (e.target.closest('[data-useraw]')) { f.tx.value = raws.join('\n\n'); toast('話したままを本文にしました'); return; }
+      if (e.target.closest('[data-useraw]')) { if (!raws.length) return toast('まだ話していません'); f.tx.value = raws.join('\n\n'); toast('話したままを本文にしました'); return; }
       if (e.target.closest('[data-rmphoto]')) { photo = null; f.ph.value = ''; $('.ph-prev', f).hidden = true; return; }
       const wp = e.target.closest('[data-wp]'); if (wp) { wmode = wp.dataset.wp; $$('[data-wp]', f).forEach(x => x.classList.toggle('on', x === wp)); f.wd.hidden = wmode === 'now'; if (wmode === 'set' && !f.wd.value) f.wd.value = nowStamp(); noteW(); return; }
       const sb = e.target.closest('[data-sid]'); if (sb) { sid = sb.dataset.sid; $$('[data-sid]', f).forEach(x => x.classList.toggle('on', x === sb)); return; }
@@ -959,7 +968,7 @@
     const el = sheet(`<form class="form"><h3 style="margin:0;font-weight:700;letter-spacing:-.02em">内容を編集する</h3>
       <label>タイトル</label><div class="mic-in"><input type="text" name="tt" maxlength="40" value="${esc(q0.title)}"><button type="button" class="mic" data-mic="tt" aria-label="タイトルを声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div>
       <label>本文</label><div class="mic-in"><textarea name="tx">${esc(q0.text || '')}</textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div>
-      <label>写真<span class="opt">（4枚まで・あとから足せます）</span></label><div class="ph-list"></div>
+      <label>写真</label><div class="ph-list"></div>
       <p class="err" style="color:#de4b4b;font-size:12px;margin:8px 0 0" hidden></p>
       <div style="margin-top:16px">${slideHtml('スライドして保存', '保存しました')}</div></form>`);
     const f = $('form', el), err = $('.err', f);

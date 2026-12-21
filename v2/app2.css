@@ -1207,3 +1207,23 @@ body.editor .favs{padding-top:10px}
 .v-raw summary{font-size:12px;color:var(--sub);cursor:pointer}
 .v-raw-t{margin:6px 0 8px;padding:10px 12px;border-radius:12px;background:var(--bg2);font-size:13px;line-height:1.6;white-space:pre-wrap;color:#3a3f45}
 .tb-write.pressed .wl,.tb-write.pressed .wr,.tb-write.pressed .wbtn b{transform:none}
+
+/* ===== vol.0.18 話した内容を大きく開く・整え方と話したままを上に ===== */
+.v-tools{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:14px 0 2px}
+.m-text .v-tools{display:none}
+.v-tools details{width:100%}
+.v-tools summary{list-style:none;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;justify-content:flex-start}
+.v-tools summary::-webkit-details-marker{display:none}
+.v-tools summary .opt{font-weight:500;color:var(--sub)}
+.v-style{margin-top:0}
+.v-raw{margin-top:0}
+.v-raw-t:empty::before{content:"まだありません。マイクで話すと、整える前の言葉がここに残ります";color:var(--sub)}
+.m-voice textarea[name=tx][readonly]{cursor:pointer;background:var(--bg)}
+.sheet.tall{height:90%}
+.bigtx{display:flex;flex-direction:column;height:100%;padding-bottom:6px}
+.bt-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.bt-h h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.bt-done{width:auto;padding:8px 18px;border-radius:99px;background:var(--ink);color:#fff;box-shadow:none}
+.bigtx textarea{flex:1;min-height:0;width:100%;font-size:16px;line-height:1.8;padding:14px;border-radius:14px;resize:none}
+/* チャネルの列：iPhone で指で横に動かせるように（前の版の pan-y が残っていた） */
+.chloop{touch-action:pan-x pan-y;user-select:auto;-webkit-user-select:auto}

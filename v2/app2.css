@@ -1227,3 +1227,5 @@ body.editor .favs{padding-top:10px}
 .bigtx textarea{flex:1;min-height:0;width:100%;font-size:16px;line-height:1.8;padding:14px;border-radius:14px;resize:none}
 /* チャネルの列：iPhone で指で横に動かせるように（前の版の pan-y が残っていた） */
 .chloop{touch-action:pan-x pan-y;user-select:auto;-webkit-user-select:auto}
+/* はじめの1画面：画面の高さぴったりにすると、縦の短いスマホで中身がはみ出して下の「最新の投稿」と重なる。少なくとも画面の高さ・中身が長ければ伸びる */
+#tab-home.fit .home-top{height:auto;min-height:100%}

@@ -269,23 +269,33 @@
     el.innerHTML = `<div class="home-top">${on.map(part).join('') + (extra ? `<div class="home-edit ed-only"><button class="btn ghost" data-act="homeedit">${ico('sliders', 16)}ホームを組む</button></div>` : '')}</div>` + recentHtml();
     spotInit(); favsInit(); shelfInit(); recentInit();
   }
-  // 最近の投稿：左にチャネルのポスター、右に時刻・題・本文の書き出し（名前は出さない）。写真・リールはサムネだけ
-  const rcPosts = () => [...postsOf(ME)].sort((a, b) => stamp(b).localeCompare(stamp(a))).slice(0, 80);
+  // ホームの下：おすすめ（自分で選ぶ3本）＋最新の投稿（自動で1本）。左にチャネルのポスター、右に時刻・題・本文の書き出し（名前は出さない）
   const rcRow = p => { const c = chOf(p.channel);
     return `<button class="rc" data-post="${p.id}"><span class="rc-th" style="background:${coverBg(c)}"></span><span class="rc-bd"><small>${when(p)}</small><b>${esc(p.title)}</b><span class="rc-ex">${esc(firstLine(p.text))}</span></span></button>`; };
-  const rcBody = (ps, view) => !ps.length ? '<p class="note" style="margin:14px 16px">まだ日報がありません</p>'
-    : view === 'x' ? `<div class="rc-list">${ps.map(rcRow).join('')}</div>` : `<div class="pgrid ${view} thumb">${ps.map(p => tile(p, chOf(p.channel), view)).join('')}</div>`;
+  const myNewest = () => [...postsOf(ME)].sort((a, b) => stamp(b).localeCompare(stamp(a)));
+  const picksOf = () => local.get('picks', []).map(id => S.byId[id]).filter(p => p && p.user === ME && !isSched(p)).slice(0, 3);
   function recentHtml() {
-    const view = ['x', 'grid', 'reel'].includes(local.get('recentView', 'x')) ? local.get('recentView', 'x') : 'x', ps = rcPosts();
-    return `<section class="recent" aria-label="最近の投稿"><div class="subg-h rc-h"><b>最近の投稿</b><small>${ps.length}</small></div>
-      <div class="vtabs rc-tabs" role="tablist" style="--i:${['x', 'grid', 'reel'].indexOf(view)}">${VIEWS.map(([k, ic, l]) => `<button role="tab" aria-selected="${k === view}" class="${k === view ? 'on' : ''}" data-rview="${k}" aria-label="${l}">${ico(ic, 22)}</button>`).join('')}<i class="vbar"></i></div>
-      <div class="rc-body">${rcBody(ps, view)}</div></section>`;
+    const picks = picksOf(), latest = myNewest()[0];
+    const pickBtn = `<button class="rc-pick ed-only" data-act="picks">${ico('sliders', 14)}${picks.length ? '選び直す' : '3つ選ぶ'}</button>`;
+    return `<section class="recent" aria-label="おすすめと最新の投稿">
+      <div class="rc-block${picks.length ? '' : ' ed-only'}"><div class="subg-h rc-h"><b>おすすめ</b><small>${picks.length}/3</small>${pickBtn}</div>
+        ${picks.length ? `<div class="rc-list">${picks.map(rcRow).join('')}</div>` : '<p class="note" style="margin:4px 16px 0">見てほしい日報を3つまで選べます（編集モードのときだけ見える欄です）</p>'}</div>
+      ${latest ? `<div class="rc-block"><div class="subg-h rc-h"><b>最新の投稿</b></div><div class="rc-list">${rcRow(latest)}</div></div>` : ''}</section>`;
   }
-  function recentInit() {
-    const sec = $('.recent'); if (!sec) return;
-    sec.addEventListener('click', e => { const b = e.target.closest('[data-rview]'); if (!b) return; const v = b.dataset.rview; local.set('recentView', v);
-      $$('[data-rview]', sec).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
-      $('.rc-tabs', sec).style.setProperty('--i', ['x', 'grid', 'reel'].indexOf(v)); const bd = $('.rc-body', sec); bd.innerHTML = rcBody(rcPosts(), v); bd.classList.remove('swap'); void bd.offsetWidth; bd.classList.add('swap'); });
+  function recentInit() {}
+  // おすすめを選ぶ：自分の日報から3つまで。選んだ順に並ぶ
+  function openPicks() {
+    let sel = picksOf().map(p => p.id); const all = myNewest();
+    const el = sheet(`<div class="form picks"><h3 style="margin:0;font-weight:700;letter-spacing:-.02em">おすすめを選ぶ</h3>
+      <p class="mh-p" style="margin:6px 0 4px">見てほしい日報を3つまで。選んだ順にホームに並びます。</p>
+      <div class="pk-list">${all.map(p => `<button type="button" class="pk" data-pk="${p.id}"><i class="pk-n"></i>${rcRow(p).replace('<button class="rc" data-post="' + p.id + '">', '<span class="rc">').replace(/<\/button>$/, '</span>')}</button>`).join('')}</div>
+      <div class="mh-btns" style="margin-top:12px"><button type="button" class="btn" data-pksave>決める</button><button type="button" class="btn ghost" data-close>やめる</button></div></div>`);
+    const draw = () => $$('.pk', el).forEach(b => { const i = sel.indexOf(b.dataset.pk); b.classList.toggle('on', i >= 0); b.classList.toggle('full', i < 0 && sel.length >= 3); $('.pk-n', b).textContent = i >= 0 ? i + 1 : ''; b.setAttribute('aria-pressed', String(i >= 0)); });
+    draw();
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-pksave]')) { local.set('picks', sel); closeTop(); renderHome(); toast(sel.length ? `おすすめを${sel.length}つにしました` : 'おすすめを空にしました'); return; }
+      const b = e.target.closest('[data-pk]'); if (!b) return; const id = b.dataset.pk, i = sel.indexOf(id);
+      if (i >= 0) sel.splice(i, 1); else if (sel.length < 3) sel.push(id); else return toast('3つまでです。外してから選んでください'); draw(); });
   }
   // サブギャラリー：触れたまま横に動かすと（PCはカーソルを動かすと）、指に近い本ほど少し持ち上がる（macOS の Dock の拡大と同じ考え方）
   function shelfInit() {
@@ -864,6 +874,7 @@
       if (a === 'home') return go('home');
       if (a === 'newch') return editChannel(null);
       if (a === 'homeedit') return openHomeEdit();
+      if (a === 'picks') return openPicks();
       if (a === 'data') return openData();
     }
     const tb = t.closest('.tabbar button'); if (tb) return tb.dataset.tab === 'write' ? (Date.now() - (tb._flickAt || 0) < 500 ? null : writeFromTab(tb)) : go(tb.dataset.tab);

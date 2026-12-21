@@ -16,7 +16,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DcWSJYeiTAo/",
     "https://www.instagram.com/p/DcWY90MiBxu/"
-   ]
+   ],
+   "thumb": "img/leeds/DcWSJYeiTAo.jpg"
   },
   {
    "id": "leeds-2627-02",
@@ -29,7 +30,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DceqZEti0pb/",
     "https://www.instagram.com/p/DceugTviC2b/"
-   ]
+   ],
+   "thumb": "img/leeds/DceqZEti0pb.jpg"
   },
   {
    "id": "leeds-2627-03",
@@ -42,7 +44,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/Dcqx0PDiZbJ/",
     "https://www.instagram.com/p/DcrbORRilvX/"
-   ]
+   ],
+   "thumb": "img/leeds/Dcqx0PDiZbJ.jpg"
   },
   {
    "id": "leeds-2627-04",
@@ -55,7 +58,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/Dc6VtnlC4pB/",
     "https://www.instagram.com/p/Dc6KkAiKlhL/"
-   ]
+   ],
+   "thumb": "img/leeds/Dc6VtnlC4pB.jpg"
   },
   {
    "id": "leeds-2627-05",
@@ -68,7 +72,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DdFMz3TCvxT/",
     "https://www.instagram.com/p/DdFCaJViMhI/"
-   ]
+   ],
+   "thumb": "img/leeds/DdFMz3TCvxT.jpg"
   },
   {
    "id": "leeds-2627-06",
@@ -81,7 +86,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DdSA_Gvi2BB/",
     "https://www.instagram.com/p/DdTwbakiHv6/"
-   ]
+   ],
+   "thumb": "img/leeds/DdSA_Gvi2BB.jpg"
   },
   {
    "id": "leeds-2627-07",
@@ -94,7 +100,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/Ddg2KUXCYh_/",
     "https://www.instagram.com/p/DdhXYAKCHnb/"
-   ]
+   ],
+   "thumb": "img/leeds/Ddg2KUXCYh_.jpg"
   },
   {
    "id": "leeds-2627-08",
@@ -106,7 +113,8 @@ const REELS_CFG = {
    "text": "PL 第6節（アウェー）アーセナル戦 1-2\n\nエミレーツで55分にジャスティンが先制。62分カラフィオーリ、70分ブルーノ・ギマランイスに決められて1-2。リーグで初めての負け。田中碧は先発して71分まで。7位。\n\n写真：Leeds United 公式 Instagram（@leedsunited）",
    "embeds": [
     "https://www.instagram.com/p/DeUMCAKitWy/"
-   ]
+   ],
+   "thumb": "img/leeds/DeUMCAKitWy.jpg"
   },
   {
    "id": "leeds-2627-09",
@@ -118,7 +126,8 @@ const REELS_CFG = {
    "text": "PL 第7節（ホーム）マンチェスター・ユナイテッド戦 1-1\n\n35分にエンベウモに先制されて、後半51分にキャルヴァート＝ルーウィンが同点。観客は今季最多の36,983人。田中碧は先発して81分まで。7位。\n\n写真：Leeds United 公式 Instagram（@leedsunited）",
    "embeds": [
     "https://www.instagram.com/p/Deo8y_WizDj/"
-   ]
+   ],
+   "thumb": "img/leeds/Deo8y_WizDj.jpg"
   },
   {
    "id": "leeds-2627-10",
@@ -130,7 +139,8 @@ const REELS_CFG = {
    "text": "PL 第8節（アウェー）サンダーランド戦 0-0\n\nスタジアム・オブ・ライトで0-0。田中碧は先発して89分まで。7位。\n\n写真：Leeds United 公式 Instagram（@leedsunited）",
    "embeds": [
     "https://www.instagram.com/p/De7WPMqCbc5/"
-   ]
+   ],
+   "thumb": "img/leeds/De7WPMqCbc5.jpg"
   },
   {
    "id": "leeds-2627-11",
@@ -142,7 +152,8 @@ const REELS_CFG = {
    "text": "PL 第9節（アウェー）ボーンマス戦 0-2\n\n31分、トラッフォードのミスからエヴァニウソンに先制される。前半のキャルヴァート＝ルーウィンのゴールは取り消し。90+4分にも決められて0-2。12位に下がる。田中碧は先発して65分まで。\n\n写真：Leeds United 公式 Instagram（@leedsunited）",
    "embeds": [
     "https://www.instagram.com/p/DfKpEZLiuo5/"
-   ]
+   ],
+   "thumb": "img/leeds/DfKpEZLiuo5.jpg"
   },
   {
    "id": "leeds-2627-12",
@@ -155,7 +166,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DfcbpsWC_R9/",
     "https://www.instagram.com/p/DfcfKW_iCtV/"
-   ]
+   ],
+   "thumb": "img/leeds/DfcbpsWC_R9.jpg"
   },
   {
    "id": "leeds-2627-13",
@@ -168,7 +180,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DgAz8G-Cvf2/",
     "https://www.instagram.com/p/DgA7kySCUrj/"
-   ]
+   ],
+   "thumb": "img/leeds/DgAz8G-Cvf2.jpg"
   },
   {
    "id": "leeds-2627-14",
@@ -181,7 +194,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DgSyMMOiE2x/",
     "https://www.instagram.com/p/DgS7WIEiZ4E/"
-   ]
+   ],
+   "thumb": "img/leeds/DgSyMMOiE2x.jpg"
   },
   {
    "id": "leeds-2627-15",
@@ -193,7 +207,8 @@ const REELS_CFG = {
    "text": "PL 第13節（アウェー）マンチェスター・シティ戦 0-2\n\nミッドウィークのエティハド。28分エンソ・フェルナンデス、40分ハーランドで0-2。ファルケはハーフタイムに3人交代。田中碧は前半まで。7位。\n\n写真：Leeds United 公式 Instagram（@leedsunited）",
    "embeds": [
     "https://www.instagram.com/p/Dgdg7b8CiM-/"
-   ]
+   ],
+   "thumb": "img/leeds/Dgdg7b8CiM-.jpg"
   },
   {
    "id": "leeds-2627-16",
@@ -206,7 +221,8 @@ const REELS_CFG = {
    "embeds": [
     "https://www.instagram.com/p/DgmtswZikqX/",
     "https://www.instagram.com/p/DgkkUaduX1N/"
-   ]
+   ],
+   "thumb": "img/leeds/DgmtswZikqX.jpg"
   },
   {
    "id": "leeds-2627-17",
@@ -218,7 +234,8 @@ const REELS_CFG = {
    "text": "PL 第15節（アウェー）リバプール戦 0-0\n\nアウェーで無失点の0-0。71分のキャルヴァート＝ルーウィンのヘディングは枠の外。田中碧は先発して80分まで、シュート2本。7位。\n\n写真：Leeds United 公式 Instagram（@leedsunited）",
    "embeds": [
     "https://www.instagram.com/p/Dg2yIlOC6ju/"
-   ]
+   ],
+   "thumb": "img/leeds/Dg2yIlOC6ju.jpg"
   },
   {
    "id": "leeds-2627-18",
@@ -230,7 +247,8 @@ const REELS_CFG = {
    "text": "PL 第16節（ホーム）フラム戦 3-0\n\n45+3分にフラムのロビンソンが2枚目のイエローで退場。終盤、78分と90+2分のキャルヴァート＝ルーウィン、86分のジェームズで3-0。2026年のホーム最後の試合で、5位に戻る。田中碧は先発して62分まで。\n\n写真：Leeds United 公式 Instagram（@leedsunited）",
    "embeds": [
     "https://www.instagram.com/p/DhI02t7iqfE/"
-   ]
+   ],
+   "thumb": "img/leeds/DhI02t7iqfE.jpg"
   }
  ]
 };

@@ -38,7 +38,8 @@
   }
   ready = start();
 
-  const leeds = () => (D.leeds || []).map(p => ({ ...p, user: APP.me, photos: [], refs: p.refs || [], tags: [] }));
+  // 表紙（格子のマス）はその試合の公式画像。開いたときは同じ画像を重ねず、公式投稿の埋め込みを出す
+  const leeds = () => (D.leeds || []).map(p => ({ ...p, user: APP.me, photos: p.thumb ? [{ src: p.thumb }] : [], refs: p.refs || [], tags: [] }));
 
   // 投稿を開いたとき：動画か、公式投稿の埋め込みを、いちばん上に出す
   function decorate(p, el) {
@@ -53,6 +54,7 @@
         .catch(() => { box.querySelector('.reel-wait').textContent = 'この端末では開けません（鍵がありません）'; });
     }
     if (p.embeds && p.embeds.length) {
+      const pics = post.querySelector('.pics'); if (pics) pics.remove();
       const box = document.createElement('div'); box.className = 'ig-embeds';
       box.innerHTML = p.embeds.map(u => { const m = String(u).match(/instagram\.com\/(p|reel)\/([^/?#]+)/); return m ? `<div class="ig-emb"><iframe src="https://www.instagram.com/${m[1]}/${m[2]}/embed/" loading="lazy" title="Leeds United 公式の投稿" scrolling="no" allowtransparency="true"></iframe></div>` : ''; }).join('');
       post.querySelector('.post-hd').after(box);

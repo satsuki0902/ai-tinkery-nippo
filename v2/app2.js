@@ -510,7 +510,7 @@
   const VIEWS = [['x', 'list', '一覧（X のように）'], ['grid', 'squares-four', '写真（Instagram のように）'], ['reel', 'reel', '縦長（リール・ショートのように）']];
   const tile = (p, c, view) => { const ph = p.photos && p.photos[0], r = rxOf(p.id);
     const bg = ph ? `url('${String(ph.src).replace(/'/g, '%27')}') center/cover no-repeat,#0c1014` : coverBg(c);
-    return `<button class="tile${ph ? ' has-img' : ''}" data-post="${p.id}" style="background:${bg}" aria-label="${esc(p.title)}">${!ph || view === 'reel' ? `<span class="tt">${esc(p.title)}</span>` : ''}<span class="lk">${ico(view === 'reel' ? 'reel' : 'heart', 13)}${r.like}</span>${isSched(p) ? '<span class="sb-b">予約</span>' : ''}</button>`; };
+    return `<button class="tile${ph ? ' has-img' : ''}${p.vid ? ' is-reel' : ''}" data-post="${p.id}" style="background:${bg}" aria-label="${esc(p.title)}">${!ph || view === 'reel' ? `<span class="tt">${esc(p.title)}</span>` : ''}<span class="lk">${ico(view === 'reel' ? 'reel' : 'heart', 13)}${r.like}</span>${isSched(p) ? '<span class="sb-b">予約</span>' : ''}</button>`; };
   const listHtml = (list, c, view) => view === 'x' ? `<div class="feed">${list.map(fc).join('')}</div>` : `<div class="pgrid ${view}">${list.map(p => tile(p, c, view)).join('')}</div>`;
   function vcontent(cid, sid, view) {
     const c = chOf(cid), own = c.owner === ME, all = postsOf(c.owner, c.id), ps = sid ? all.filter(p => p.series === sid) : all;
@@ -923,7 +923,7 @@
   document.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-close]')) return closeTop();
-    const vw = t.closest('[data-view]'); if (vw) { const pb = vw.closest('.pbody'), vt = vw.closest('.vtabs'); if (!pb || !vt) return; pb.dataset.view = vw.dataset.view;
+    const vw = t.closest('.vtabs [data-view]'); if (vw) { const pb = vw.closest('.pbody'), vt = vw.closest('.vtabs'); if (!pb || !vt) return; pb.dataset.view = vw.dataset.view;
       $$('[data-view]', vt).forEach((b, i) => { const on = b === vw; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); if (on) vt.style.setProperty('--i', i); });
       const vc = $('.vcontent', pb); vc.innerHTML = vcontent(vw.dataset.viewch, pb.dataset.sid || '', vw.dataset.view); vc.classList.remove('swap'); void vc.offsetWidth; vc.classList.add('swap'); return; }
     const ach = t.closest('[data-archc]'); if (ach) { const c = chOf(ach.dataset.archc); return openStory(c.owner, postsOf(c.owner, c.id, ach.dataset.archs || '').filter(p => p.date === ach.dataset.archd)); }

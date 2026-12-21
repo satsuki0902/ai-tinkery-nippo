@@ -663,8 +663,41 @@
     const el = sheet(`<div class="form mic-help"><h3>${head}</h3>
       ${kind === 'none' ? '<p class="mh-p">キーボードのマイクなら話して入れられます。</p>' : `<p class="mh-p">ブラウザから iPhone の「設定」を直接開くことはできないので、次の手順で許可してください。</p><ol class="mh-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`}
       <div class="mh-btns"><button type="button" class="btn" data-mh="kb">${ico('microphone', 16)}キーボードのマイクで話す</button><button type="button" class="btn ghost" data-close>閉じる</button></div></div>`);
-    el.addEventListener('click', e => { if (e.target.closest('[data-mh="kb"]')) { closeTop(); field.focus(); toast('キーボードのマイクを押して話してください'); } });
+    el.addEventListener('click', e => { if (e.target.closest('[data-mh="kb"]')) { closeTop(); if (field) field.focus(); toast('キーボードのマイクを押して話してください'); } });
   }
+  // 録音して Cloudflare の Worker に送る（iPhone のホーム画面アプリでも動く。Web Speech API は Worker の URL が無いときだけ使う）
+  const VOICE_URL = () => local.get('voiceUrl', '') || (typeof VOICE_CFG !== 'undefined' && VOICE_CFG.url) || '';
+  let REC = null;
+  const recMime = () => (window.MediaRecorder ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) : '') || '';
+  async function recStart(btn, onStop, onTick) {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { micHelp('none', null); return; }
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { if (e && e.name === 'NotFoundError') toast('マイクが見つかりません'); else micHelp('mic', null); return; }
+    const mime = recMime(), mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), parts = [], t0 = Date.now();
+    const R = REC = { btn, stop() { if (mr.state !== 'inactive') mr.stop(); } };
+    mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); if (onTick) onTick(s); if (s >= 180) R.stop(); }, 250);
+    mr.onstop = () => { clearInterval(tick); stream.getTracks().forEach(t => t.stop()); if (REC === R) REC = null; btn.classList.remove('rec'); btn.setAttribute('aria-pressed', 'false');
+      onStop(new Blob(parts, { type: mr.mimeType || mime || 'audio/mp4' }), (Date.now() - t0) / 1000); };
+    mr.start(1000); btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); if (onTick) onTick(0);
+  }
+  async function voiceSend(blob, mode, extra = {}) {
+    const fd = new FormData(); const ext = /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+    fd.append('audio', blob, 'voice.' + ext); fd.append('mode', mode); Object.entries(extra).forEach(([k, v]) => { if (v) fd.append(k, v); });
+    const r = await fetch(VOICE_URL().replace(/\/?$/, '').replace(/\/voice$/, '') + '/voice', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'つながりませんでした（' + r.status + '）'); return j;
+  }
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  // 欄の右の小さなマイク：録音→書き起こしだけ（整えない）
+  function micTo(field, btn, onText) {
+    if (!VOICE_URL()) return voiceTo(field, btn, onText);
+    if (REC) { const same = REC.btn === btn; REC.stop(); if (same) return; }
+    recStart(btn, async (blob, sec) => { if (sec < .8) return;
+      btn.classList.add('busy'); try { const j = await voiceSend(blob, 'raw'); const add = String(j.raw || '').trim();
+        field.value = field.value.trim() ? field.value.replace(/\s+$/, '') + (field.tagName === 'TEXTAREA' ? '\n' : '') + add : add; field.dispatchEvent(new Event('input', { bubbles: true })); }
+      catch (e) { toast(e.message); } btn.classList.remove('busy'); if (onText) onText(false); });
+  }
+  const DEF_VSTYLE = '話し言葉を、読みやすい日報の文に整える。内容は足さない・変えない。';
   const autoTitle = t => { const s = String(t || '').trim().split(/[。！？!?\n]/)[0].trim(); return s.length > 24 ? s.slice(0, 24) + '…' : s; };
 
   function openWrite(title = '', chPre = '', serPre = '', modeIn = '') {
@@ -684,8 +717,10 @@
       <p class="note w-note">試作版：投稿はこの端末の中だけに保存されます</p>
       <div class="g-tt"><label>タイトル</label><div class="mic-in"><input type="text" name="tt" maxlength="40" value="${esc(title)}" placeholder="${mode === 'voice' ? 'ひとことで（空なら、話した最初のひとこと）' : 'ひとことで'}"><button type="button" class="mic" data-mic="tt" aria-label="タイトルを声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
       <div class="g-voice"><button type="button" class="vbig" data-mic="tx" aria-label="話して書く" aria-pressed="false">${ico('microphone-fill', 34)}</button>
-        <p class="vhint">タップして話す</p></div>
-      <div class="g-tx"><label>${mode === 'voice' ? '話した内容' : '本文'}</label><div class="mic-in"><textarea name="tx" placeholder="${mode === 'voice' ? '話した言葉が、ここに出ます（あとから直せます）' : 'やったこと・わかったこと。出所は [1] のように番号で'}"></textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div></div>
+        <p class="vhint">タップして話す</p>
+        <details class="v-style"><summary>${ico('sliders', 14)}整え方<span class="vs-now"></span></summary><textarea name="vs" rows="3" placeholder="例：です・ます調にしない。箇条書き3つにまとめる"></textarea><p class="vs-note">AI（Cloudflare の Gemma）が、話した内容をこの指示に合わせて整えます。「わたしの型」があれば、それも使います。</p></details></div>
+      <div class="g-tx"><label>${mode === 'voice' ? '話した内容' : '本文'}</label><div class="mic-in"><textarea name="tx" placeholder="${mode === 'voice' ? '話した言葉が、ここに出ます（あとから直せます）' : 'やったこと・わかったこと。出所は [1] のように番号で'}"></textarea><button type="button" class="mic" data-mic="tx" aria-label="本文を声で入れる" aria-pressed="false">${ico('microphone', 18)}</button></div>
+        <details class="v-raw" hidden><summary>話したまま（整える前）</summary><p class="v-raw-t"></p><button type="button" class="btn ghost" data-useraw>話したままを本文にする</button></details></div>
       <div class="g-ch"><label>チャネル<b class="cl-cur"></b></label><div class="chloop" aria-label="チャネル（横にスクロールしてタップ）"><div class="cl-track">${list.map(clItem).join('')}</div></div></div>
       <div class="ser-slot">${serHtml()}</div>
       <div class="g-ph"><div class="photo-in"><label class="ph-add">${ico('camera', 18)}<span>写真を添える</span><input type="file" name="ph" accept="image/*" hidden></label><span class="ph-prev" hidden><img alt=""><button type="button" data-rmphoto aria-label="写真を外す">${ico('x', 12)}</button></span></div></div>
@@ -702,8 +737,28 @@
     const loop = $('.chloop', f);
     requestAnimationFrame(() => { const b = $('.cl.on', loop); if (!b) return; const r = b.getBoundingClientRect(), lr = loop.getBoundingClientRect();
       if (r.right > lr.right - 12) loop.scrollLeft += r.right - lr.right + 40; });
-    el._stop = () => { if (VOICE) VOICE.stop(); };
-    const vhint = $('.vhint', f);
+    el._stop = () => { if (VOICE) VOICE.stop(); if (REC) REC.stop(); };
+    const vhint = $('.vhint', f), raws = [];
+    const vs = f.vs; vs.value = local.get('voiceStyle', DEF_VSTYLE); const vsNow = () => { $('.vs-now', f).textContent = '：' + (vs.value.trim() || '指定なし'); }; vsNow();
+    vs.addEventListener('input', () => { local.set('voiceStyle', vs.value); vsNow(); });
+    $('.v-style', f).hidden = !VOICE_URL(); // 整えるのは Cloudflare につながっているときだけ
+    const bigMic = btn => {
+      if (!VOICE_URL()) { voiceTo(f.tx, btn, onVoice); onVoice(); return; }
+      if (REC) { REC.stop(); return; }
+      if (btn.classList.contains('busy')) return;
+      recStart(btn, async (blob, sec) => {
+        if (sec < .8) { vhint.textContent = '短すぎました。もう一度タップして話す'; return; }
+        btn.classList.add('busy'); vhint.textContent = '書き起こして、整えています…';
+        try {
+          const j = await voiceSend(blob, 'edit', { style: vs.value.trim(), mystyle: local.get('mystyle', ''), channel: (chOf(cid) || {}).name, before: f.tx.value.trim() });
+          raws.push(j.raw); f.tx.value = f.tx.value.trim() ? f.tx.value.replace(/\s+$/, '') + '\n\n' + j.body : j.body;
+          if (!f.tt.value.trim() && j.title) f.tt.value = j.title;
+          const rd = $('.v-raw', f); rd.hidden = false; $('.v-raw-t', f).textContent = raws.join('\n\n');
+          vhint.textContent = j.warn || 'できました。続けるなら、もう一度タップして話す';
+        } catch (e) { vhint.textContent = e.message + '。もう一度タップして話す'; }
+        btn.classList.remove('busy'); err.hidden = true;
+      }, s => { vhint.textContent = `録音中 ${mmss(s)} ・ もう一度タップで止める`; });
+    };
     const onVoice = () => { err.hidden = true;
       vhint.textContent = $('.vbig', f).classList.contains('rec') ? '聞いています… もう一度タップで止める' : (f.tx.value.trim() ? 'タップで続きを話す' : 'タップして話す'); };
     const noteW = () => { const n = $('.when-note', f); if (wmode === 'now' || !f.wd.value) { n.hidden = true; return; }
@@ -711,7 +766,8 @@
       n.textContent = fut ? `${md(d)}（${WD[parseD(d).getDay()]}）${t} に公開します。それまでは自分にだけ見えます` : `${md(d)}（${WD[parseD(d).getDay()]}）${t} の日報として、その日に並びます`; n.hidden = false; };
     f.wd.addEventListener('input', noteW);
     f.addEventListener('click', e => {
-      const mic = e.target.closest('[data-mic]'); if (mic) { voiceTo(f[mic.dataset.mic], mic, mic.dataset.mic === 'tx' ? onVoice : () => { err.hidden = true; }); if (mic.classList.contains('vbig')) onVoice(); return; }
+      const mic = e.target.closest('[data-mic]'); if (mic) { if (mic.classList.contains('vbig')) return bigMic(mic); return micTo(f[mic.dataset.mic], mic, () => { err.hidden = true; }); }
+      if (e.target.closest('[data-useraw]')) { f.tx.value = raws.join('\n\n'); toast('話したままを本文にしました'); return; }
       if (e.target.closest('[data-rmphoto]')) { photo = null; f.ph.value = ''; $('.ph-prev', f).hidden = true; return; }
       const wp = e.target.closest('[data-wp]'); if (wp) { wmode = wp.dataset.wp; $$('[data-wp]', f).forEach(x => x.classList.toggle('on', x === wp)); f.wd.hidden = wmode === 'now'; if (wmode === 'set' && !f.wd.value) f.wd.value = nowStamp(); noteW(); return; }
       const sb = e.target.closest('[data-sid]'); if (sb) { sid = sb.dataset.sid; $$('[data-sid]', f).forEach(x => x.classList.toggle('on', x === sb)); return; }
@@ -723,7 +779,7 @@
     const sl = slide($('.slide', f), () => post());
     f.onsubmit = e => { e.preventDefault(); sl.finish(); };
     const post = () => {
-      if (VOICE) VOICE.stop();
+      if (VOICE) VOICE.stop(); if (REC) REC.stop();
       if (!cid) { err.textContent = 'チャネルを選んでください'; err.hidden = false; return false; }
       if (!f.tt.value.trim() && mode === 'voice' && f.tx.value.trim()) f.tt.value = autoTitle(f.tx.value);
       if (!f.tt.value.trim()) { err.textContent = mode === 'voice' ? 'タイトルを入れるか、マイクを押して話してください' : 'タイトルを入れてください'; err.hidden = false; return false; }
@@ -788,9 +844,7 @@
   function writeFromTab(btn, mode) {
     const pg = [...layers().children].reverse().find(x => x.classList.contains('page') && x.dataset.ch);
     const cid = pg ? pg.dataset.ch : curNb(); const sid = pg ? ($('.pbody', pg).dataset.sid || '') : '';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return openWrite('', cid, sid, mode);
-    btn.classList.remove('pressed'); void btn.offsetWidth; btn.classList.add('pressed');
-    setTimeout(() => btn.classList.remove('pressed'), 260); openWrite('', cid, sid, mode); // ワンタップですぐ開く
+    openWrite('', cid, sid, mode);
   }
   // ＋を押したまま右へはじく＝マイクで話す、左へはじく＝テキスト。はじく間、茶色の札がにゅっと伸びて、うっすらアイコンが見える
   function flickInit() {
@@ -877,7 +931,7 @@
       if (a === 'picks') return openPicks();
       if (a === 'data') return openData();
     }
-    const tb = t.closest('.tabbar button'); if (tb) return tb.dataset.tab === 'write' ? (Date.now() - (tb._flickAt || 0) < 500 ? null : writeFromTab(tb)) : go(tb.dataset.tab);
+    const tb = t.closest('.tabbar button'); if (tb) return tb.dataset.tab === 'write' ? (e.detail === 0 ? writeFromTab(tb, 'text') : null) : go(tb.dataset.tab); // ＋はタップだけでは何もしない（キーボードで押したときだけテキストで開く）
     if (t.closest('#meMini')) return openUser(ME);
     if (t.closest('#newpill')) { $('#newpill').hidden = true; $('#tab-feed').scrollTo({ top: 0, behavior: 'smooth' }); }
   });
@@ -911,9 +965,9 @@
       const inp = $('input[name=ph]', f); if (inp) inp.addEventListener('change', async () => { for (const fl of [...inp.files].slice(0, 4 - photos.length)) photos.push({ src: await shrink(fl) }); drawPh(); });
     };
     drawPh();
-    el._stop = () => { if (VOICE) VOICE.stop(); };
+    el._stop = () => { if (VOICE) VOICE.stop(); if (REC) REC.stop(); };
     f.addEventListener('click', e => {
-      const mic = e.target.closest('[data-mic]'); if (mic) return voiceTo(f[mic.dataset.mic], mic, () => { err.hidden = true; });
+      const mic = e.target.closest('[data-mic]'); if (mic) return micTo(f[mic.dataset.mic], mic, () => { err.hidden = true; });
       const rm = e.target.closest('[data-rmi]'); if (rm) { photos.splice(+rm.dataset.rmi, 1); drawPh(); } });
     const sl = slide($('.slide', f), () => {
       if (VOICE) VOICE.stop();

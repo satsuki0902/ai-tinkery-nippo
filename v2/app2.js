@@ -199,7 +199,7 @@
   const subsOf = () => myChannels().filter(c => tierOf(c) === 'sub');
   // メインのチャネル：スポットライトのカルーセル。真ん中の1枚が開いて題を持ち、両隣は小さく細く切り抜かれ、薄く奥に並ぶ。
   // 写真は伸ばさず、枠の形に合わせて切り抜き直す（X で見た Spotlight Carousel の見え方を、数字を手がかりに自分で組んだもの）
-  const SPOT = { ratio: 1.12, maxW: .62, sideScale: .74, sideCrop: .76, overlap: .03, pop: .014, sideDim: 1 };
+  const SPOT = { ratio: 1.25, maxW: .9, sideScale: .74, sideCrop: .76, overlap: .03, pop: .014, sideDim: 1 };
   function spotHtml(list) {
     if (!list.length) return `<p class="note" style="margin:24px 16px">ギャラリーの「編集」で、置き場を「メイン」にしたチャネルがここに並びます</p>`;
     return `<div class="spot" id="spot" tabindex="0" aria-roledescription="カルーセル"><div class="spot-rail">${list.map((c, i) => `<button class="sc${c.photo ? ' has-photo' : ''}" data-sc="${i}" aria-label="${esc(c.name)} を開く" style="background:${coverBg(c)}"><span class="sc-dim"></span>${capHtml(c)}<span class="ed ed-only" data-edit="${c.id}">${ico('pencil-simple-line', 14)}写真・題</span></button>`).join('')}</div></div>

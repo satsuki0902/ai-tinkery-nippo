@@ -1229,3 +1229,9 @@ body.editor .favs{padding-top:10px}
 .chloop{touch-action:pan-x pan-y;user-select:auto;-webkit-user-select:auto}
 /* はじめの1画面：画面の高さぴったりにすると、縦の短いスマホで中身がはみ出して下の「最新の投稿」と重なる。少なくとも画面の高さ・中身が長ければ伸びる */
 #tab-home.fit .home-top{height:auto;min-height:100%}
+/* メインチャンネル：Instagram の縦長の投稿（4:5・ほぼ画面の幅いっぱい）と同じくらいの大きさに。
+   カードの高さは画面の縦の長さでなく、幅から決める（入れ物の縦横比＝カード 90%幅×1.25＋点の分） */
+#tab-home .spot-wrap,#tab-home.fit .spot-wrap,#tab-home.fit .home-top .spot-wrap,#tab-home.roomy .spot-wrap{flex:none;height:auto;min-height:0}
+#tab-home .spot{flex:none;aspect-ratio:100/121}
+/* 両隣のカードが端に少しだけ見えるように、端のぼかしを細く */
+#tab-home .spot{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}

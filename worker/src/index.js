@@ -44,10 +44,11 @@ export default {
     if (audio.size > MAX_BYTES) return json({ error: '長すぎます（3分まで）' }, 413, origin);
     const mode = form.get('mode') === 'raw' ? 'raw' : 'edit';
 
-    // ① 書き起こし
+    // ① 書き起こし（よく出る言葉＝チャネル名や使っているサービス名を手がかりに渡す）
+    const words = String(form.get('words') || '').slice(0, 300);
     let raw = '';
     try {
-      const tr = await env.AI.run(ASR, { audio: toBase64(await audio.arrayBuffer()), language: 'ja', vad_filter: true, initial_prompt: '日本語の日報です。句読点を付けて書き起こします。' });
+      const tr = await env.AI.run(ASR, { audio: toBase64(await audio.arrayBuffer()), language: 'ja', vad_filter: true, initial_prompt: ('日本語の日報です。句読点を付けて書き起こします。' + (words ? 'よく出る言葉：' + words + '。' : '')).slice(0, 400) });
       raw = String((tr && (tr.text || (tr.transcription_info && tr.transcription_info.text))) || '').trim();
     } catch (e) { return json({ error: '書き起こしに失敗しました（' + String(e.message || e).slice(0, 120) + '）' }, 502, origin); }
     if (!raw) return json({ error: '声が聞き取れませんでした' }, 422, origin);
@@ -66,7 +67,8 @@ export default {
       `話した言葉：\n${raw}`,
     ].filter(Boolean).join('\n\n');
     try {
-      const out = await env.AI.run(LLM, { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }], max_tokens: 1200, temperature: 0.3 });
+      const out = await env.AI.run(LLM, { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }], max_tokens: 1200, temperature: 0.3,
+        chat_template_kwargs: { enable_thinking: false }, response_format: { type: 'json_object' } }); // 考える段階を止める（止めないと考えるだけで上限を使い切り、答えが空になる）
       const text = String((out && (out.response || (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content))) || '');
       const m = text.match(/\{[\s\S]*\}/);
       let title = '', body = '';

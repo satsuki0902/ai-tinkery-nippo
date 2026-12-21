@@ -683,7 +683,8 @@
   }
   async function voiceSend(blob, mode, extra = {}) {
     const fd = new FormData(); const ext = /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
-    fd.append('audio', blob, 'voice.' + ext); fd.append('mode', mode); Object.entries(extra).forEach(([k, v]) => { if (v) fd.append(k, v); });
+    fd.append('audio', blob, 'voice.' + ext); fd.append('mode', mode);
+    fd.append('words', [...new Set([...S.channels.filter(c => c.owner === ME).map(c => c.name), ...(typeof FAVS !== 'undefined' ? FAVS.flatMap(g => g.items.map(i => i.name)) : []), 'Cloudflare', 'Welcolumn'])].join('、').slice(0, 300)); Object.entries(extra).forEach(([k, v]) => { if (v) fd.append(k, v); });
     const r = await fetch(VOICE_URL().replace(/\/?$/, '').replace(/\/voice$/, '') + '/voice', { method: 'POST', body: fd });
     const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'つながりませんでした（' + r.status + '）'); return j;
   }
@@ -861,12 +862,15 @@
   }
   function renderMe() {
     const u = userOf(ME), ps = postsOf(ME), chs = S.channels.filter(c => c.owner === ME);
-    const el = $('#tab-me'); if (!el) return;
+    const el = $('#tab-me'); if (!el) return; const keepCases = el.querySelector('.cases');
     el.innerHTML = `<div class="prof">${av(u)}<div><b>${esc(u.name)}</b><p>${esc(u.bio || '')}</p></div></div>
       <div class="stats"><div><b>${ps.length}</b>日報</div><div><b>${chs.length}</b>チャネル</div><div><b>${streak()}</b>連続日数</div></div>
       <div class="d-row" style="padding:0 16px 12px"><button class="btn ghost" data-act="data">${ico('download', 16)}わたしのデータ・AI</button><button class="btn ghost" data-act="homeedit">${ico('sliders', 16)}ホームを組む</button></div>
       ${(S.sched || []).length ? `<div class="h3">予約中 <small>${S.sched.length}本</small></div><div class="feed sched-feed">${S.sched.map(fc).join('')}</div>` : ''}
-      ${weeksHtml(ME)}`;
+      <div class="cases-slot"></div>`;
+    // 「今週」の欄はやめて「取り組み」（cases.js）。1分ごとの描き直しで開いた地図が閉じないよう、前の取り組みの欄をそのまま戻す
+    const slot = el.querySelector('.cases-slot');
+    if (keepCases) slot.replaceWith(keepCases); else if (typeof WCASES !== 'undefined') { slot.outerHTML = WCASES.html(); WCASES.init(el); } else slot.remove();
   }
   function renderAll() { renderHome(); renderGallery(); renderFeed(); renderDM(); renderMe(); tabIcons(); }
   // 右上：ふだんは閲覧モード（みんなに見えている画面）。押すと編集モード（ノートの写真・アイコン、予約中、新しいノート、ホームを組む）
@@ -1145,5 +1149,5 @@ ${posts.map(postMd).join('\n')}`;
   })();
   // 動画の撮影用：カルーセルの位置と、アイコンの列の流れを、決めた値で止める
   const favSet = x => { if (FV) { FV.frozen = true; FV.x = x; FV.put(); } };
-  window.__v2 = { fv: () => FV, micHelp, S, go, openPost, openUser, openStory, openWrite, openChannel, setMode, favSet, flipOpen, writeFromTab };
+  window.__v2 = { fv: () => FV, micHelp, voiceSend, S, go, openPost, openUser, openStory, openWrite, openChannel, setMode, favSet, flipOpen, writeFromTab };
 })();

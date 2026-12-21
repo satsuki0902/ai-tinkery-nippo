@@ -97,4 +97,4 @@ const FAVS = [
 
 
 // 声の受け口（Cloudflare Workers AI の Worker）。録音→書き起こし→整える。空なら端末の音声入力（Web Speech API）を使う
-const VOICE_CFG = { url: '' };
+const VOICE_CFG = { url: 'https://welcolumn-voice.welcolumn-voice.workers.dev' };

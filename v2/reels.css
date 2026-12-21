@@ -1,0 +1,9 @@
+/* ===== リール（鍵付きの縦動画）と、公式 Instagram の埋め込み（reels.js） ===== */
+.reel-box{position:relative;margin:0 0 12px;border-radius:14px;overflow:hidden;background:#0c1014;aspect-ratio:9/16;max-height:72dvh;margin-inline:auto}
+.reel-box video{display:block;width:100%;height:100%;object-fit:contain;background:#0c1014}
+.reel-wait{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:rgba(255,255,255,.8);pointer-events:none}
+.reel-box.ok .reel-wait{display:none}
+.ig-embeds{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 12px;padding-bottom:2px}
+.ig-emb{flex:0 0 92%;scroll-snap-align:center;border-radius:14px;overflow:hidden;background:#fafafa;box-shadow:0 0 0 1px var(--line);height:560px}
+.ig-embeds .ig-emb:only-child{flex-basis:100%}
+.ig-emb iframe{width:100%;height:100%;border:0;display:block}

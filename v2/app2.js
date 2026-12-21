@@ -41,8 +41,13 @@
         local.set('channels2', out); local.set('chver', 11); return v12(out); };
       const v12 = list => { // vol.0.12：企画系の背表紙を Adventures に（Satsuki の決定。本人が自分で変えた名前は残す）
         const out = list.map(c => c.id === 'kikaku' && (!c.en || c.en === 'Projects') ? { ...c, en: 'Adventures' } : c);
-        local.set('channels2', out); local.set('chver', 12); return out; };
-      if (local.get('chver', 0) >= 12) return st;
+        local.set('channels2', out); local.set('chver', 12); return v13(out); };
+      const v13 = list => { // 2026-12-21：特化型のサブチャンネル（神社仏閣・ラーメン・水族館…）を足す。足すのは一度だけ（あとで本人が消したものは戻さない）
+        const out = [...list]; let k = out.map(c => c.owner).lastIndexOf(APP.me);
+        CHANNELS.filter(d => d.added === '2026-12-21' && !out.some(c => c.id === d.id)).forEach(d => out.splice(++k, 0, cp(d)));
+        local.set('channels2', out); local.set('chver', 13); return out; };
+      if (local.get('chver', 0) >= 13) return st;
+      if (local.get('chver', 0) >= 12) return v13(st);
       if (local.get('chver', 0) >= 11) return v12(st);
       if (local.get('chver', 0) >= 10) return v11(st);
       if (local.get('chver', 0) >= 9) return v10(st);
@@ -121,7 +126,8 @@
     }));
     const samples = SAMPLE_POSTS.map(p => ({ ...p, date: daysAgo(p.d), photos: [], tags: [], refs: [] }));
     const drafts = local.get('myposts', []);
-    const all = [...drafts, ...mine, ...samples].sort((a, b) => stamp(b).localeCompare(stamp(a)));
+    const extra = window.WREELS ? WREELS.posts() : [];   // リール（鍵付き）とプレミアリーグの試合の投稿（reels.js）
+    const all = [...drafts, ...mine, ...extra, ...samples].sort((a, b) => stamp(b).localeCompare(stamp(a)));
     const idx = serIdx(); all.forEach(p => { if (p.channel === 'ai' || p.channel === 'hitori') p.channel = p.series || 'idea'; if (idx[p.channel]) { p.series = p.series || p.channel; p.channel = idx[p.channel]; } });
     // 公開済み（S.posts）と、予約中（S.sched：本人の分だけ。古い順）に分ける。数字やフィードは公開済みだけで数える
     S.posts = all.filter(p => !isSched(p)); S.sched = all.filter(p => isSched(p) && p.user === ME).reverse();
@@ -259,9 +265,10 @@
   const SPINE_H = [1, .9, .96, .86, 1, .93, .88, .97];
   function subsHtml(list) {
     if (!list.length) return '';
+    const PER = 7, rows = []; for (let k = 0; k < list.length; k += PER) rows.push(list.slice(k, k + PER));
     return `<div class="subg"><div class="subg-h"><b>サブチャンネル</b><small>${list.length}</small></div>
-      <div class="shelf2">${list.map((c, i) => `<button class="spine${c.photo ? ' has-photo' : ''}" data-spine="${c.id}" style="background:${coverBg(c)};--h:${SPINE_H[i % SPINE_H.length]}" aria-label="${esc(c.name)} を開く"><span>${esc(c.en || c.name)}</span></button>`).join('')}
-      <button class="spine add ed-only" data-act="newch" aria-label="新しいチャネル">${ico('plus', 18)}</button></div></div>`;
+      ${rows.map((row, r) => `<div class="shelf2">${row.map((c, j) => { const i = r * PER + j; return `<button class="spine${c.photo ? ' has-photo' : ''}" data-spine="${c.id}" style="background:${coverBg(c)};--h:${SPINE_H[i % SPINE_H.length]}" aria-label="${esc(c.name)} を開く"><span>${esc(c.en || c.name)}</span></button>`; }).join('')}
+      ${r === rows.length - 1 ? `<button class="spine add ed-only" data-act="newch" aria-label="新しいチャネル">${ico('plus', 18)}</button>` : ''}</div>`).join('')}</div>`;
   }
   function renderHome() {
     const on = homeLayout().filter(x => x.on).map(x => x.id);
@@ -301,8 +308,9 @@
       if (i >= 0) sel.splice(i, 1); else if (sel.length < 3) sel.push(id); else return toast('3つまでです。外してから選んでください'); draw(); });
   }
   // サブギャラリー：触れたまま横に動かすと（PCはカーソルを動かすと）、指に近い本ほど少し持ち上がる（macOS の Dock の拡大と同じ考え方）
-  function shelfInit() {
-    const sh = $('.shelf2'); if (!sh) return; const sp = $$('.spine:not(.add)', sh); let on = false, moved = 0, x0 = 0;
+  function shelfInit() { $$('.shelf2').forEach(shelfOne); }
+  function shelfOne(sh) {
+    if (!sh) return; const sp = $$('.spine:not(.add)', sh); let on = false, moved = 0, x0 = 0;
     const lift = x => sp.forEach(b => { const r = b.getBoundingClientRect(), d = (x - (r.left + r.width / 2)) / r.width, f = Math.exp(-d * d / 1.2);
       b.style.transform = `translateY(${(-18 * f).toFixed(1)}px) scale(${(1 + .05 * f).toFixed(3)})`; b.classList.toggle('near', f > .75); });
     const settle = () => sp.forEach(b => { b.style.transform = ''; b.classList.toggle('near', false); });
@@ -457,6 +465,7 @@
       ${tryBtn}
       ${p.user !== ME ? `<button class="btn ghost" data-dm="${u.id}" style="margin-top:8px">${esc(u.name)}に質問する</button>` : ''}
       <button class="btn ghost" data-close style="margin-top:8px">閉じる</button></div>`);
+    if (window.WREELS) WREELS.decorate(p, el);
     el.addEventListener('click', e => {
       const ps = e.target.closest('[data-pset]'); if (ps) return postMenu(ps.dataset.pset);
       const b = e.target.closest('[data-rx]'); if (!b) return;
@@ -1145,6 +1154,7 @@ ${posts.map(postMd).join('\n')}`;
     if (cached) { await load(true); if (!params.get('offline')) load().then(() => { if (!layers().children.length) { const ft = $('#tab-feed').scrollTop; renderAll(); $('#tab-feed').scrollTop = ft; } }); }
     else { $('#tab-home').innerHTML = '<p class="note" style="margin-top:40px;text-align:center">読み込んでいます…</p>'; await load(); }
     renderAll(); pullToRefresh($('#tab-feed'));
+    if (window.WREELS) WREELS.onReady(() => quick());
     if (params.get('tab')) go(params.get('tab'));
     if (params.get('user')) openUser(params.get('user'));
     if (params.get('post')) openPost(params.get('post'));

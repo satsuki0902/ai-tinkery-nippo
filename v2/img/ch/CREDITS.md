@@ -18,6 +18,14 @@
 | game.jpg | ゲーム制作（見本の部員B） | https://unsplash.com/photos/bLteUOW7_Ns |
 | study.jpg | 勉強法（見本の部員C） | https://unsplash.com/photos/HNjWq8WPyoY |
 | music.jpg | 音楽（見本の部員D） | https://images.unsplash.com/photo-1585298723682-7115561c51b7 |
+| shrine.jpg | 神社仏閣（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1584830286962-07c9d5256c80 |
+| ramen.jpg | ラーメン（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1609672655400-c509bdbcf7e2 |
+| aquarium.jpg | 水族館（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1565799557186-1abfed8a31e5 |
+| botanical.jpg | 植物園（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1624027543361-d98545cf2ff2 |
+| museum.jpg | 美術館（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1761563071832-e548e022a706 |
+| zoo.jpg | 動物園（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1574870111867-089730e5a72b |
+| sea.jpg | 海（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1710941474401-dc048c53c8b6 |
+| scenery.jpg | 絶景（2026-12-21 追加のサブチャンネル） | https://images.unsplash.com/photo-1716187081579-fb595cca376f |
 
 # アイコン（img/av/）
 

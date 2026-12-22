@@ -1240,3 +1240,49 @@ body.editor .favs{padding-top:10px}
 .fv-row{flex:none;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);background:#fff;border:1px solid #dcdcd8;border-radius:99px;padding:5px 11px;cursor:pointer}
 .favs-box.is-off:empty{height:14px} /* 詰めすぎないよう、メインチャンネルの前に少しだけ間を残す */
 .favs-box.is-off .fv-ed{margin:6px 16px 10px}
+
+/* ===== 動きの部品（fx.js）2026-12-22 ===== */
+.leaving{pointer-events:none!important}
+#toast.up{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
+/* シート（Motion）：指で引いて閉じる。後ろの画面は奥へ下がる */
+.fx-sheet{animation:none;touch-action:pan-y;overscroll-behavior:contain;box-shadow:0 30px 0 #fff;will-change:transform}
+.fx-dim{animation:none}
+#app.fx-back{background:var(--ink)}
+.fx-bk{will-change:transform}
+.top.fx-bk,main.fx-bk{background:var(--bg)}
+.page.fx-bk{overflow:hidden;box-shadow:0 0 0 100vmax var(--ink)}
+/* タブ（TweenJS） */
+.tab.fx-out{pointer-events:none}
+.tab.fx-in{z-index:2;background:var(--bg)}
+/* 回って開く（Shifty） */
+.page.fx-flip{animation:none;background:transparent}
+.page.fx-flip .pbody{background:var(--bg);overscroll-behavior:contain}
+.page.fx-flip .ch-head{touch-action:pan-y}
+.fx-flip3d{z-index:60;will-change:left,top,width,height,transform}
+.fx-pull{position:absolute;left:50%;bottom:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.75);z-index:3}
+/* 本棚・数字（Ola）、反応（Lottie） */
+.fx-shelf .spine{transition:none}
+.hp-n b,.stats b,.rx .n{font-variant-numeric:tabular-nums}
+.rx button{position:relative}
+.fx-lot{position:absolute;width:96px;height:96px;transform:translate(-50%,-50%);pointer-events:none;z-index:5}
+.fx-done{position:absolute;left:50%;top:44%;width:260px;height:260px;transform:translate(-50%,-50%);z-index:90;pointer-events:none}
+/* 整えている間（affectUI） */
+.fx-think{display:flex;justify-content:center;min-height:34px;margin-top:12px}
+.fx-think .ui-tl{--aui-font:inherit;font-weight:600}
+.vbig.busy{opacity:.35;transition:opacity .3s}
+/* 開いたとき（Anime.js）：筆記体の下の線 */
+.wordmark{position:relative}
+.fx-line{position:absolute;left:50%;bottom:-6px;width:176px;height:12px;margin-left:-88px;color:var(--ink);pointer-events:none}
+.fx-line svg{display:block}
+.fx-wait .spot,.fx-wait .spine,.fx-wait .pdots button,.wordmark.fx-wait .fx-line{opacity:0}
+.fx-intro .spine,.fx-intro .pdots button{transition:none}
+.sc .cap b span{display:inline-block}
+/* 写真を指で動かす（Konva） */
+.ph-ed.kvon{justify-content:center}
+.ph-ed.kvon .ph-prev{display:none}
+.kv{margin:4px 0 10px}
+.kv-s{width:256px;height:320px;margin:0 auto;border-radius:22px;overflow:hidden;background:var(--ink);touch-action:none;box-shadow:0 10px 28px rgba(12,16,20,.18)}
+.kv-t{display:flex;align-items:center;gap:10px;margin:12px auto 0;width:256px;font-size:12px;color:var(--sub)}
+.kv-t span,.kv-t button{white-space:nowrap;flex:none}
+.kv-t input{min-width:0;flex:1;accent-color:var(--ink);height:28px}
+.kv-t button{font-weight:700;min-height:32px;padding:0 10px;border-radius:99px;background:var(--bg2);color:var(--ink)}

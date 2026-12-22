@@ -1,0 +1,8 @@
+{
+  "name": "welcolumn-fx",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "animejs": "5.1.0", "konva": "10.14.0", "lottie-web": "5.13.0", "motion": "15.0.3", "ola": "1.2.2", "preact": "11.3.0", "shifty": "3.0.9", "tweenjs": "1.0.2" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

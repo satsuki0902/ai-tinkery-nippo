@@ -8,6 +8,7 @@
     set(k, v) { try { localStorage.setItem('v2.' + k, JSON.stringify(v)); return true; } catch { return false; } },
   };
   const params = new URLSearchParams(location.search);
+  const FX = (window.WFX && !params.get('offline')) ? window.WFX : {}; // 動きの部品（fx.js）。無くても、これまでどおり動く
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -23,7 +24,7 @@
   const nowStamp = () => { const n = new Date(); return `${ymd(n)}T${pad(n.getHours())}:${pad(n.getMinutes())}`; };
   const isSched = p => stamp(p) > nowStamp();
   const whenFull = p => `${md(p.date)}（${WD[parseD(p.date).getDay()]}）${p.time ? ' ' + p.time : ''}`;
-  const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); };
+  const toast = (t, top) => { const el = $('#toast'); el.textContent = t; el.classList.toggle('up', !!top); el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); };
 
   // ========== 状態 ==========
   const S = {
@@ -310,7 +311,7 @@
   // サブギャラリー：触れたまま横に動かすと（PCはカーソルを動かすと）、指に近い本ほど少し持ち上がる（macOS の Dock の拡大と同じ考え方）
   function shelfInit() { $$('.shelf2').forEach(shelfOne); }
   function shelfOne(sh) {
-    if (!sh) return; const sp = $$('.spine:not(.add)', sh); let on = false, moved = 0, x0 = 0;
+    if (!sh) return; if (FX.shelf) return FX.shelf(sh, S); const sp = $$('.spine:not(.add)', sh); let on = false, moved = 0, x0 = 0;
     const lift = x => sp.forEach(b => { const r = b.getBoundingClientRect(), d = (x - (r.left + r.width / 2)) / r.width, f = Math.exp(-d * d / 1.2);
       b.style.transform = `translateY(${(-18 * f).toFixed(1)}px) scale(${(1 + .05 * f).toFixed(3)})`; b.classList.toggle('near', f > .75); });
     const settle = () => sp.forEach(b => { b.style.transform = ''; b.classList.toggle('near', false); });
@@ -436,6 +437,7 @@
 
   // ========== 重ねる画面 ==========
   const layers = () => $('#layers');
+  const stack = () => [...layers().children].filter(x => !x.classList.contains('leaving')); // 開いている画面（閉じる動きの途中のものは数えない）
   function page(title, html, bare) {
     const el = document.createElement('div'); el.className = 'page' + (bare ? ' bare' : '');
     el.innerHTML = (bare ? '' : `<div class="pbar"><button class="back" data-close aria-label="戻る">${ico('caret-left', 20)}</button><b>${title}</b></div>`) + `<div class="pbody">${html}</div>`;
@@ -444,11 +446,13 @@
   function sheet(html, cls = '') {
     const dim = document.createElement('div'); dim.className = 'dim'; dim.dataset.close = '';
     const el = document.createElement('div'); el.className = 'sheet ' + cls; el.innerHTML = '<div class="grab"></div>' + html;
-    layers().append(dim, el); el._dim = dim; return el;
+    layers().append(dim, el); el._dim = dim; if (FX.sheet) FX.sheet(el); return el;
   }
-  function closeTop() {
-    const top = layers().lastElementChild; if (!top) return;
-    if (top._dim) top._dim.remove(); if (top._stop) top._stop(); top.remove();
+  // now＝動きを付けずに、すぐ消す
+  function closeTop(now) {
+    const top = stack().pop(); if (!top) return; if (top._stop) top._stop();
+    if (top._leave && now !== true) { top.classList.add('leaving'); if (top._dim) top._dim.classList.add('leaving'); top._leave(); return; }
+    if (top._kill) top._kill(); if (top._dim) top._dim.remove(); top.remove();
   }
 
   // ========== 日報を開く（ポップアップ） ==========
@@ -461,7 +465,7 @@
     const el = sheet(`<div class="post">
       <div class="post-hd"><button class="who" data-user="${u.id}">${av(u)}<span><b>${esc(u.name)}</b><small>${chLabel(p)} ・ ${when(p)}</small></span></button>${String(p.id).startsWith('my-') ? `<button class="p-set" data-pset="${p.id}" aria-label="この日報の設定（編集・投稿日・削除）">${setIco(22)}</button>` : ''}</div>
       ${pics}<h3>${esc(p.title)}</h3><div class="txt">${fmt(p.text)}</div>${refs}
-      <div class="rx">${[['like', 'heart', 'いいね'], ['try', 'hand-waving', 'やってみたい'], ['wow', 'sparkle', 'へぇ'], ['more', 'magnifying-glass', 'もっと']].map(([k, e, l]) => `<button data-rx="${k}" class="${m[k] ? 'on' : ''}"><span class="e">${ico(k === 'like' && m[k] ? 'heart-fill' : e, 22)}</span>${r[k]} ${l}</button>`).join('')}</div>
+      <div class="rx">${[['like', 'heart', 'いいね'], ['try', 'hand-waving', 'やってみたい'], ['wow', 'sparkle', 'へぇ'], ['more', 'magnifying-glass', 'もっと']].map(([k, e, l]) => `<button data-rx="${k}" class="${m[k] ? 'on' : ''}"><span class="e">${ico(k === 'like' && m[k] ? 'heart-fill' : e, 22)}</span><span class="rx-t"><span class="n">${r[k]}</span> ${l}</span></button>`).join('')}</div>
       ${tryBtn}
       ${p.user !== ME ? `<button class="btn ghost" data-dm="${u.id}" style="margin-top:8px">${esc(u.name)}に質問する</button>` : ''}
       <button class="btn ghost" data-close style="margin-top:8px">閉じる</button></div>`);
@@ -470,8 +474,8 @@
       const ps = e.target.closest('[data-pset]'); if (ps) return postMenu(ps.dataset.pset);
       const b = e.target.closest('[data-rx]'); if (!b) return;
       const k = b.dataset.rx; S.rx[id] = S.rx[id] || {}; S.rx[id][k] = !S.rx[id][k]; local.set('rx', S.rx);
-      const rr = rxOf(id); b.classList.toggle('on', !!S.rx[id][k]); b.innerHTML = b.innerHTML.replace(/<\/span>\d+/, `</span>${rr[k]}`); if (k === 'like') $('.e', b).innerHTML = ico(S.rx[id][k] ? 'heart-fill' : 'heart', 22);
-      toast('試作版：反応はこの端末だけに記録します');
+      const rr = rxOf(id), on = !!S.rx[id][k], n = $('.n', b); b.classList.toggle('on', on); if (FX.roll) FX.roll(n, rr[k], Math.max(0, rr[k] + (on ? -1 : 1)), 500); else n.textContent = rr[k]; if (on && FX.react) FX.react(b, k); if (k === 'like') $('.e', b).innerHTML = ico(S.rx[id][k] ? 'heart-fill' : 'heart', 22);
+      toast('試作版：反応はこの端末だけに記録します', true);
     });
   }
 
@@ -546,6 +550,7 @@
   function openChannel(cid, sid = '') { const c = chOf(cid), pg = page(esc(c.name), chBody(c.id, sid), true); pg.dataset.ch = c.id; const pb = $('.pbody', pg); pb.dataset.ch = c.id; pb.dataset.sid = sid; return pg; }
   // カードが立体的に半回転して、チャネルのページの見出しに着地する（表＝カード、裏＝見出し）
   function flipOpen(card, cid) {
+    if (FX.flip) return FX.flip(card, cid);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; if (reduce) return openChannel(cid);
     const from = card.getBoundingClientRect(), c = chOf(cid);
     const pg = openChannel(cid); pg.classList.add('from-flip'); const head = $('.ch-head', pg); if (!head) return;
@@ -582,22 +587,26 @@
       <p class="err" style="color:#de4b4b;font-size:12px;margin:8px 0 0" hidden>名前を入れてください</p>
       <button class="btn" style="margin-top:14px">保存</button></form>`);
     const f = $('form', el);
+    let cov = null, covN = 0; // 写真を指で動かす部品（写真があるときだけ読み込む）
+    const cover = async () => { const n = ++covN; if (cov) { cov.destroy(); cov = null; } if (!c.photo || !FX.cover) return; const k = await FX.cover(f, c); if (n !== covN || !f.isConnected) { if (k) k.destroy(); return; } cov = k; };
+    cover();
     f.addEventListener('click', e => {
       const tr = e.target.closest('[data-tier]'); if (tr) { c.tier = tr.dataset.tier; $$('[data-tier]', f).forEach(b => b.classList.toggle('on', b === tr)); return; }
       const vw = e.target.closest('[data-vw]'); if (vw) { c.view = vw.dataset.vw; $$('[data-vw]', f).forEach(b => b.classList.toggle('on', b === vw)); return; }
       const g = e.target.closest('[data-g]'); if (g) { c.grad = GRADS[+g.dataset.g]; $$('[data-g]', f).forEach(b => b.style.outline = b === g ? '3px solid #1d2340' : ''); }
       const rs = e.target.closest('[data-rmser]'); if (rs) { c.series.splice(+rs.dataset.rmser, 1); $('.ser-eds', f).innerHTML = serList(); return; }
       if (e.target.closest('[data-addser]')) { const v = f.sn.value.trim(); if (!v) return; c.series.push({ id: c.id + '-s' + Date.now().toString(36), name: v, icon: '' }); f.sn.value = ''; $('.ser-eds', f).innerHTML = serList(); return; }
-      if (e.target.closest('[data-rmph]')) { delete c.photo; $('.ph-prev', f).style.background = photoBg(c); e.target.closest('[data-rmph]').hidden = true; return; }
+      if (e.target.closest('[data-rmph]')) { delete c.photo; delete c.photo0; delete c.crop; cover(); $('.ph-prev', f).style.background = photoBg(c); e.target.closest('[data-rmph]').hidden = true; return; }
       const mv = e.target.closest('[data-mv]');
       if (mv) { const i = S.channels.findIndex(x => x.id === cid); const mine = S.channels.map((x, k) => [x, k]).filter(([x]) => x.owner === ME).map(([, k]) => k); const pos = mine.indexOf(i), to = mine[pos + +mv.dataset.mv];
         if (to != null) { [S.channels[i], S.channels[to]] = [S.channels[to], S.channels[i]]; saveCh(); renderAll(); toast('並びを変えました'); } }
     });
     f.nm.addEventListener('input', () => $('.err', f).hidden = true);
-    f.cph.addEventListener('change', async () => { const fl = f.cph.files[0]; if (!fl) return; c.photo = await shrink(fl); $('.ph-prev', f).style.background = photoBg(c); $('[data-rmph]', f).hidden = false; });
+    f.cph.addEventListener('change', async () => { const fl = f.cph.files[0]; if (!fl) return; c.photo = await shrink(fl); delete c.photo0; delete c.crop; $('.ph-prev', f).style.background = photoBg(c); $('[data-rmph]', f).hidden = false; cover(); });
     f.sn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-addser]', f).click(); } });
     f.onsubmit = e => {
       e.preventDefault(); const nm = f.nm.value.trim(); if (!nm) { $('.err', f).hidden = false; return; }
+      if (cov && cov.touched()) Object.assign(c, cov.save());
       c.tier = tierOf(c); Object.assign(c, { name: nm, sub: f.sb.value.trim(), en: f.en.value.trim(), star: c.tier === 'main' });
       if (isNew) S.channels.push(c); else S.channels[S.channels.findIndex(x => x.id === cid)] = c;
       if (!saveCh()) { $('.err', f).textContent = '端末の保存がいっぱいです。写真を小さくするか外してください'; $('.err', f).hidden = false; return; }
@@ -761,7 +770,7 @@
     requestAnimationFrame(() => { const b = $('.cl.on', loop); if (!b) return; const r = b.getBoundingClientRect(), lr = loop.getBoundingClientRect();
       if (r.right > lr.right - 12) loop.scrollLeft += r.right - lr.right + 40; });
     el._stop = () => { if (VOICE) VOICE.stop(); if (REC) REC.stop(); };
-    const vhint = $('.vhint', f), raws = [];
+    const vhint = $('.vhint', f), raws = []; let think = null; // think＝整えている間の表示
     const vs = f.vs; vs.value = local.get('voiceStyle', DEF_VSTYLE); const vsNow = () => { $('.vs-now', f).textContent = '：' + (vs.value.trim() || '指定なし'); }; vsNow();
     vs.addEventListener('input', () => { local.set('voiceStyle', vs.value); vsNow(); });
     $('.v-style', f).hidden = !VOICE_URL(); // 整えるのは Cloudflare につながっているときだけ
@@ -769,18 +778,18 @@
     const bigMic = btn => {
       if (!VOICE_URL()) { voiceTo(f.tx, btn, onVoice); onVoice(); return; }
       if (REC) { REC.stop(); return; }
-      if (btn.classList.contains('busy')) return;
+      if (btn.classList.contains('busy')) return; if (think) { think.off(); think = null; }
       recStart(btn, async (blob, sec) => {
         if (sec < .8) { vhint.textContent = '短すぎました。もう一度タップして話す'; return; }
-        btn.classList.add('busy'); vhint.textContent = '書き起こして、整えています…';
+        btn.classList.add('busy'); vhint.textContent = '書き起こして、整えています…'; if (FX.think) { think = FX.think(vhint); vhint.hidden = true; }
         try {
           const j = await voiceSend(blob, 'edit', { style: vs.value.trim(), mystyle: local.get('mystyle', ''), channel: (chOf(cid) || {}).name, before: f.tx.value.trim() });
           raws.push(j.raw); f.tx.value = f.tx.value.trim() ? f.tx.value.replace(/\s+$/, '') + '\n\n' + j.body : j.body;
           if (!f.tt.value.trim() && j.title) f.tt.value = j.title;
           $('.v-raw-t', f).textContent = raws.join('\n\n');
-          vhint.textContent = j.warn || 'できました。続けるなら、もう一度タップして話す';
-        } catch (e) { vhint.textContent = e.message + '。もう一度タップして話す'; }
-        btn.classList.remove('busy'); err.hidden = true;
+          vhint.textContent = j.warn || (think ? '続けるなら、もう一度タップして話す' : 'できました。続けるなら、もう一度タップして話す'); if (think) think.done();
+        } catch (e) { vhint.textContent = e.message + '。もう一度タップして話す'; if (think) think.off(); think = null; }
+        vhint.hidden = false; btn.classList.remove('busy'); err.hidden = true;
       }, s => { vhint.textContent = `録音中 ${mmss(s)} ・ もう一度タップで止める`; });
     };
     const onVoice = () => { err.hidden = true;
@@ -814,6 +823,7 @@
       if (!local.set('myposts', list)) { err.textContent = '端末の保存がいっぱいです。写真を外してください'; err.hidden = false; return false; }
       const okt = $('.slide .ok', f); if (okt && isSched(p)) okt.lastChild.textContent = '予約しました';
       const msg = isSched(p) ? `${whenFull(p)} に公開します（予約）` : wmode === 'set' ? `${whenFull(p)} の日報として並べました` : '投稿しました（試作版：この端末だけ）';
+      if (FX.posted) FX.posted();
       setTimeout(() => { closeTop(); refresh(false).then(() => toast(msg)); }, 700); return true;
     };
   }
@@ -852,9 +862,9 @@
 
   // ========== 切り替え・全体 ==========
   function go(tab) {
-    S.tab = tab; $$('.tab').forEach(s => s.hidden = s.id !== 'tab-' + tab); $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    while (layers().lastElementChild) closeTop();
-    capMove();
+    const from = S.tab; S.tab = tab; $$('.tab').forEach(s => s.hidden = s.id !== 'tab-' + tab); $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    while (stack().length) closeTop(from !== tab);
+    capMove(); if (FX.tab) FX.tab(from, tab); if (tab === 'me' && from !== tab && FX.numbers) FX.numbers($('#tab-me'));
     if (tab === 'home' && S.spotLayout) requestAnimationFrame(S.spotLayout);
   }
   // 選んだタブの後ろのカプセル（Apple Music のタブと同じ）。ばねで次のタブへ動く
@@ -866,7 +876,7 @@
   window.addEventListener('resize', () => capMove());
   // 書くタブ：いま開いているチャネル（なければホームの真ん中のチャネル）に書く。mode＝'voice'｜'text'（タップだけなら前回の書き方）
   function writeFromTab(btn, mode) {
-    const pg = [...layers().children].reverse().find(x => x.classList.contains('page') && x.dataset.ch);
+    const pg = stack().reverse().find(x => x.classList.contains('page') && x.dataset.ch);
     const cid = pg ? pg.dataset.ch : curNb(); const sid = pg ? ($('.pbody', pg).dataset.sid || '') : '';
     openWrite('', cid, sid, mode);
   }
@@ -913,7 +923,7 @@
     requestAnimationFrame(capMove);
   }
   // 自分の日報を直した・消したときは、ネットを待たずに手元の分で描き直す
-  async function quick() { await load(true); const ft = $('#tab-feed').scrollTop; renderAll(); $('#tab-feed').scrollTop = ft; }
+  async function quick() { await load(true); if (FX.idle) await FX.idle(); const ft = $('#tab-feed').scrollTop; renderAll(); $('#tab-feed').scrollTop = ft; }
   async function refresh(full) {
     const before = new Set(S.posts.map(p => p.id)); if (full) await load(); else await load();
     const fresh = S.posts.filter(p => !before.has(p.id)).length;
@@ -934,7 +944,7 @@
     if (t.closest('#modeBtn')) return setMode(!S.edit);
     const us = t.closest('[data-user]'); if (us) { closeSheets(); return openUser(us.dataset.user); }
     const st = t.closest('[data-story]'); if (st) return openStory(st.dataset.story);
-    const dm = t.closest('[data-dm]'); if (dm) { while (layers().lastElementChild) closeTop(); go('dm'); return openThread(dm.dataset.dm); }
+    const dm = t.closest('[data-dm]'); if (dm) { while (stack().length) closeTop(true); go('dm'); return openThread(dm.dataset.dm); }
     const th = t.closest('[data-thread]'); if (th) return openThread(th.dataset.thread);
     const pc = t.closest('[data-post]'); if (pc) return openPost(pc.dataset.post);
     const ch = t.closest('[data-ch]');
@@ -962,7 +972,7 @@
     if (t.closest('#meMini')) return openUser(ME);
     if (t.closest('#newpill')) { $('#newpill').hidden = true; $('#tab-feed').scrollTo({ top: 0, behavior: 'smooth' }); }
   });
-  function closeSheets() { while (layers().lastElementChild && layers().lastElementChild.classList.contains('sheet')) closeTop(); }
+  function closeSheets() { for (let t; (t = stack().pop()) && t.classList.contains('sheet');) closeTop(); }
 
   // ========== 投稿日を変える（自分の投稿だけ） ==========
   // ========== 日報の設定（自分の日報だけ）：内容を編集・投稿日を変える・削除 ==========
@@ -1147,11 +1157,12 @@ ${posts.map(postMd).join('\n')}`;
 
   // ========== はじめる ==========
   if (params.get('offline')) document.body.classList.add('noanim');
+  if (FX.init) FX.init({ S, closeTop, openChannel });
   splash();
   document.title = `${APP.name}（試作）`; setMode(local.get('mode', 'view') === 'edit', true);
   const cached = local.get('cache', null) || (params.get('offline') ? {} : null); // offline＝画面写真用（ネットを待たない）
   (async () => {
-    if (cached) { await load(true); if (!params.get('offline')) load().then(() => { if (!layers().children.length) { const ft = $('#tab-feed').scrollTop; renderAll(); $('#tab-feed').scrollTop = ft; } }); }
+    if (cached) { await load(true); if (!params.get('offline')) load().then(async () => { if (FX.idle) await FX.idle(); if (!stack().length) { const ft = $('#tab-feed').scrollTop; renderAll(); $('#tab-feed').scrollTop = ft; } }); }
     else { $('#tab-home').innerHTML = '<p class="note" style="margin-top:40px;text-align:center">読み込んでいます…</p>'; await load(); }
     renderAll(); pullToRefresh($('#tab-feed'));
     if (window.WREELS) WREELS.onReady(() => quick());
@@ -1164,9 +1175,10 @@ ${posts.map(postMd).join('\n')}`;
     if (params.get('story')) openStory(params.get('story'));
     if (params.get('ch')) openChannel(params.get('ch'));
     if (params.get('thread')) { go('dm'); openThread(params.get('thread')); }
+    if (S.tab === 'home' && !stack().length) { if (FX.intro) FX.intro(); if (FX.numbers) FX.numbers($('#tab-home')); }
     // 1分ごとに新しい日報を見に行く。フィードを下に読んでいる最中なら「新しい日報 n件」を出す
     setInterval(async () => {
-      if (layers().children.length) return;
+      if (stack().length) return;
       const top = $('#tab-feed').scrollTop; const n = await refresh(true);
       if (n && S.tab === 'feed' && top > 40) { const pill = $('#newpill'); pill.textContent = `↑ 新しい日報 ${n}件`; pill.hidden = false; }
     }, 60000);
